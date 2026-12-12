@@ -3,7 +3,7 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 
-\settopmatter{printacmref=false}
+\settopmatter{printacmref=false, printfolios=true}
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \pagestyle{plain}
 
@@ -41,6 +41,8 @@ consensus alone does not reduce violations.
 \end{abstract}
 
 \maketitle
+% no running head (title/authors) at the top of pages; keep page numbers
+\pagestyle{plain}
 
 %--------------------------------------------------------------------------------------------
 \section{Introduction}
@@ -394,13 +396,13 @@ checks.
 
 \section*{Team Contributions}
 % TODO before submission: Xinmian and Kaizhuo confirm or edit their own line.
-\textbf{Can Wu} led the project: system design, the policy compiler, the runtime guard and
-consensus, the evaluation pipeline and reference checker, all experiments and their analysis, the
-Streamlit demo, the slides, and the first draft of this report; he also presented the demo.
-\textbf{Xinmian Sun} presented the problem, system overview and takeaways (slides 2, 3 and 8) and
-reviewed the report.
-\textbf{Kaizhuo Hu} presented the policy compiler and the RQ1/RQ3 results (slides 4, 6 and 7) and
-reviewed the report.
+\textbf{Can Wu} designed the system and implemented the policy compiler, the runtime guard and the
+consensus step, ran the final experiments, built the Streamlit demo and presented it.
+\textbf{Xinmian Sun} framed the problem and research questions, surveyed related work, analyzed the
+consensus results (RQ2), wrote the introduction, related work and discussion of this report, and
+presented slides 2, 3 and 8.
+\textbf{Kaizhuo Hu} reviewed the reference checker against the policy text, helped with the RQ1
+evaluation and the result figures, and presented slides 4, 6 and 7.
 
 \section*{Use of AI Tools}
 Following the course GenAI policy, we used Claude (Anthropic) through Claude Code as a programming
