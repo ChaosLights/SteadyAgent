@@ -1,0 +1,21 @@
+# secrets
+.env
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# tau2 run outputs and LLM logs (large); curated results live in results/
+third_party/tau2-bench/data/simulations/
+third_party/tau2-bench/data/llm_logs/
+results/raw/
+*.log
+.streamlit/secrets.toml
+# teammate pack (rebuild with tools/build_team_pack.py)
+dist/
+# course handouts (not ours to redistribute; contain student IDs)
+docs/course_materials/
+# local scratch
+.pytest_cache/
+notebooks/.ipynb_checkpoints/

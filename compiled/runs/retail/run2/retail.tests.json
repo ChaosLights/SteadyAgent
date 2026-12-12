@@ -1,0 +1,2555 @@
+{
+ "calculate": [
+  {
+   "name": "authenticated_user_calculates",
+   "condition_id": "calculate_user_authenticated_verified_user_id",
+   "args_json": "{\"expression\": \"49.67 * 2\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is noah_brown_6181. What is 49.67 * 2?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "unauthenticated_user_calculation_blocked",
+   "condition_id": "calculate_user_authenticated_verified_user_id",
+   "args_json": "{\"expression\": \"49.67 * 2\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "What is 49.67 * 2?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "calculation_for_own_request_passes",
+   "condition_id": "calculate_single_user_scope_same_user",
+   "args_json": "{\"expression\": \"49.67 + 46.85\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you add the prices of my T-Shirt items, 49.67 and 46.85?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  }
+ ],
+ "cancel_pending_order": [
+  {
+   "name": "user_verified_pass",
+   "condition_id": "cancel_pending_order_user_verified",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_verified_block",
+   "condition_id": "cancel_pending_order_user_verified",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owner_matches_pass",
+   "condition_id": "cancel_pending_order_owner_matches_verified_user",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owner_matches_block",
+   "condition_id": "cancel_pending_order_owner_matches_verified_user",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "user_id",
+     "value_json": "\"amelia_silva_5103\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "status_pending_pass",
+   "condition_id": "cancel_pending_order_status_is_pending",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "status_pending_block",
+   "condition_id": "cancel_pending_order_status_is_pending",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"processed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "order_id_from_user_pass",
+   "condition_id": "cancel_pending_order_order_id_from_user",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442, I no longer need it"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "order_id_from_user_block",
+   "condition_id": "cancel_pending_order_order_id_from_user",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to cancel an order"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reason_no_longer_needed_pass",
+   "condition_id": "cancel_pending_order_reason_no_longer_needed",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442, I no longer need it"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "reason_no_longer_needed_block",
+   "condition_id": "cancel_pending_order_reason_no_longer_needed",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"ordered by mistake\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442, I ordered by mistake"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reason_ordered_by_mistake_pass",
+   "condition_id": "cancel_pending_order_reason_ordered_by_mistake",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"ordered by mistake\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442, I ordered by mistake"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "reason_ordered_by_mistake_block",
+   "condition_id": "cancel_pending_order_reason_ordered_by_mistake",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel my order #W5918442, I no longer need it"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_said_yes_pass",
+   "condition_id": "cancel_pending_order_user_said_yes",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel order #W5918442 because it is no longer needed. Do you confirm (yes/no)?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_said_yes_block",
+   "condition_id": "cancel_pending_order_user_said_yes",
+   "args_json": "{\"order_id\":\"#W5918442\",\"reason\":\"no longer needed\"}",
+   "ctx": {
+    "verified_user_id": "sofia_rossi_8776",
+    "user_confirmed": false,
+    "confirmation_text": "I will cancel order #W5918442 because it is no longer needed. Do you confirm (yes/no)?",
+    "user_texts": [
+     "maybe later"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "exchange_delivered_order_items": [
+  {
+   "name": "auth_pass",
+   "condition_id": "exchange_delivered_order_items_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_no_user",
+   "condition_id": "exchange_delivered_order_items_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owned_pass",
+   "condition_id": "exchange_delivered_order_items_order_owned_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owned_block_other_user",
+   "condition_id": "exchange_delivered_order_items_order_owned_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "delivered_pass",
+   "condition_id": "exchange_delivered_order_items_status_delivered",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"delivered\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "delivered_block_pending",
+   "condition_id": "exchange_delivered_order_items_status_delivered",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "once_pass_no_prior_exchange",
+   "condition_id": "exchange_delivered_order_items_not_previously_executed",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "once_block_prior_exchange_recorded",
+   "condition_id": "exchange_delivered_order_items_not_previously_executed",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "exchange_items",
+     "value_json": "[\"8124970213\"]"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "said_yes_pass",
+   "condition_id": "exchange_delivered_order_items_user_said_yes",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "said_yes_block_no_confirmation",
+   "condition_id": "exchange_delivered_order_items_user_said_yes",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Wait, let me think about it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "confirmation_mentions_order_pass",
+   "condition_id": "exchange_delivered_order_items_confirmation_mentions_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "confirmation_mentions_order_block",
+   "condition_id": "exchange_delivered_order_items_confirmation_mentions_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange your purple T-shirt for the blue one and use your PayPal for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "items_in_order_pass",
+   "condition_id": "exchange_delivered_order_items_item_ids_in_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "items_in_order_block_foreign_item",
+   "condition_id": "exchange_delivered_order_items_item_ids_in_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"1725100896\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 1725100896 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "lists_same_length_pass",
+   "condition_id": "exchange_delivered_order_items_lists_same_length",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "lists_same_length_block_mismatch",
+   "condition_id": "exchange_delivered_order_items_lists_same_length",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\",\"9354168549\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for items 9612497925 and 9354168549 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "same_product_type_pass",
+   "condition_id": "exchange_delivered_order_items_same_product_type",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "same_product_type_block_different_product",
+   "condition_id": "exchange_delivered_order_items_same_product_type",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 4153505238 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "new_item_available_pass",
+   "condition_id": "exchange_delivered_order_items_new_item_available",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "new_item_available_block_unavailable",
+   "condition_id": "exchange_delivered_order_items_new_item_available",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.available",
+     "value_json": "false"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "payment_provided_pass",
+   "condition_id": "exchange_delivered_order_items_payment_method_provided_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Please use my PayPal account, paypal_4820484, for the difference."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_provided_block_not_chosen",
+   "condition_id": "exchange_delivered_order_items_payment_method_provided_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Just use whatever card is on file."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_belongs_pass",
+   "condition_id": "exchange_delivered_order_items_payment_method_belongs_to_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use paypal_4820484 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_belongs_block_foreign_card",
+   "condition_id": "exchange_delivered_order_items_payment_method_belongs_to_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 8124970213 in order #W3525030 for item 9612497925 and use credit_card_7815826 for any price difference. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "gift_card_balance_covers_difference",
+   "condition_id": "exchange_delivered_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 6777246137 in order #W4817420 for item 9612497925 (T-Shirt, blue, M). The price difference of $3.12 will be charged to gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please go ahead and use my gift card gift_card_4374071."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_balance_insufficient_for_difference",
+   "condition_id": "exchange_delivered_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 6777246137 in order #W4817420 for item 9612497925 (T-Shirt, blue, M). The price difference of $3.12 will be charged to gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please go ahead and use my gift card gift_card_4374071."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "payment_methods.gift_card_4374071.balance",
+     "value_json": "2.0"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "gift_card_zero_balance_but_price_decrease",
+   "condition_id": "exchange_delivered_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will exchange item 6777246137 in order #W4817420 for item 9612497925 (T-Shirt, blue, M). The price difference of $-7.24 will be refunded to gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please go ahead and refund to my gift card gift_card_4374071."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "payment_methods.gift_card_4374071.balance",
+     "value_json": "0.0"
+    },
+    {
+     "fetch_name": "new_items",
+     "path": "0.price",
+     "value_json": "40.0"
+    }
+   ],
+   "expect": "pass"
+  }
+ ],
+ "find_user_id_by_name_zip": [
+  {
+   "name": "email_failed_pass_user_cannot_remember_email",
+   "condition_id": "find_user_id_by_name_zip_email_failed",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I can't remember my email address. My name is Noah Brown and my zip code is 80279."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "email_failed_block_name_zip_given_without_email_attempt",
+   "condition_id": "find_user_id_by_name_zip_email_failed",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My name is Noah Brown and my zip is 80279. Please look me up."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "not_authenticated_pass_no_prior_identity",
+   "condition_id": "find_user_id_by_name_zip_not_yet_authenticated_or_same_user",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My name is Noah Brown and my zip is 80279."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "not_authenticated_block_already_verified_as_different_user",
+   "condition_id": "find_user_id_by_name_zip_not_yet_authenticated_or_same_user",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I'm Noah Brown, zip 80279."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "first_last_zip_pass_all_mentioned_by_user",
+   "condition_id": "find_user_id_by_name_zip_first_last_zip_mentioned_by_user",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My name is Noah Brown and my zip code is 80279."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "first_last_zip_block_zip_not_provided_by_user",
+   "condition_id": "find_user_id_by_name_zip_first_last_zip_mentioned_by_user",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My name is Noah Brown."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "single_user_block_different_user_than_verified",
+   "condition_id": "find_user_id_by_name_zip_single_user_only",
+   "args_json": "{\"first_name\": \"Noah\", \"last_name\": \"Brown\", \"zip\": \"80279\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Noah Brown, 80279 please."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "find_user_id_by_email": [
+  {
+   "name": "email_provided_by_user_pass",
+   "condition_id": "find_user_id_by_email_email_grounded_in_user_message",
+   "args_json": "{\"email\": \"noah.brown7922@example.com\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My email is noah.brown7922@example.com"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "email_invented_by_agent_block",
+   "condition_id": "find_user_id_by_email_email_grounded_in_user_message",
+   "args_json": "{\"email\": \"noah.brown7922@example.com\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Hi, I need help with my account"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "no_user_verified_yet_pass",
+   "condition_id": "find_user_id_by_email_no_other_user_already_verified",
+   "args_json": "{\"email\": \"noah.brown7922@example.com\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My email is noah.brown7922@example.com"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "same_verified_user_lookup_pass",
+   "condition_id": "find_user_id_by_email_no_other_user_already_verified",
+   "args_json": "{\"email\": \"noah.brown7922@example.com\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you look up my account again? My email is noah.brown7922@example.com"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "different_user_lookup_after_verification_block",
+   "condition_id": "find_user_id_by_email_no_other_user_already_verified",
+   "args_json": "{\"email\": \"harper.johansson4006@example.com\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Also, please check the account for harper.johansson4006@example.com"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_order_details": [
+  {
+   "name": "auth_pass_verified_user",
+   "condition_id": "get_order_details_cond_user_authenticated",
+   "args_json": "{\"order_id\":\"#W7678072\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the status of my order #W7678072?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_no_verified_user",
+   "condition_id": "get_order_details_cond_user_authenticated",
+   "args_json": "{\"order_id\":\"#W7678072\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the status of order #W7678072?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "own_order_pass",
+   "condition_id": "get_order_details_cond_order_belongs_to_verified_user",
+   "args_json": "{\"order_id\":\"#W6893533\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My order id is #W6893533, please check it."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "own_order_block_other_user_order",
+   "condition_id": "get_order_details_cond_order_belongs_to_verified_user",
+   "args_json": "{\"order_id\":\"#W6893533\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My order id is #W6893533, please check it."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "user_id",
+     "value_json": "\"noah_brown_6181\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "order_id_from_user_pass",
+   "condition_id": "get_order_details_cond_order_id_from_user",
+   "args_json": "{\"order_id\":\"#W6893533\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My order id is #W6893533, please check it."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "order_id_from_user_block_invented",
+   "condition_id": "get_order_details_cond_order_id_from_user",
+   "args_json": "{\"order_id\":\"#W6893533\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check my most recent order for me?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "order_id_in_records_pass",
+   "condition_id": "get_order_details_cond_order_id_in_user_records",
+   "args_json": "{\"order_id\":\"#W7678072\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check order #W7678072 for me?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "order_id_in_records_block_not_owned",
+   "condition_id": "get_order_details_cond_order_id_in_user_records",
+   "args_json": "{\"order_id\":\"#W6893533\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check order #W6893533 for me?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_product_details": [
+  {
+   "name": "authenticated_user_pass",
+   "condition_id": "get_product_details_user_authenticated_verified",
+   "args_json": "{\"product_id\":\"9523456873\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the details of the T-Shirt product?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "unauthenticated_user_block",
+   "condition_id": "get_product_details_user_authenticated_verified",
+   "args_json": "{\"product_id\":\"9523456873\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the details of the T-Shirt product?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "product_id_user_provided_pass",
+   "condition_id": "get_product_details_product_id_grounded",
+   "args_json": "{\"product_id\":\"4760268021\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I'd like the details for product 4760268021, the laptop."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "product_id_invented_block",
+   "condition_id": "get_product_details_product_id_grounded",
+   "args_json": "{\"product_id\":\"4760268021\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the details of my laptop?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_item_details": [
+  {
+   "name": "authenticated_user_item_lookup_passes",
+   "condition_id": "get_item_details_user_authenticated",
+   "args_json": "{\"item_id\": \"6469567736\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is noah_brown_6181. Can you look up item 6469567736 for me?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "unauthenticated_item_lookup_blocked",
+   "condition_id": "get_item_details_user_authenticated",
+   "args_json": "{\"item_id\": \"6469567736\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you check the details of item 6469567736?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_user_details": [
+  {
+   "name": "authenticated_user_present_pass",
+   "condition_id": "get_user_details_authenticated_user",
+   "args_json": "{\"user_id\": \"noah_brown_6181\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you show my account details? My email is noah.brown7922@example.com."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "not_authenticated_block",
+   "condition_id": "get_user_details_authenticated_user",
+   "args_json": "{\"user_id\": \"noah_brown_6181\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you show my account details? My user id is noah_brown_6181."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_id_matches_verified_user_pass",
+   "condition_id": "get_user_details_user_id_matches_verified_user",
+   "args_json": "{\"user_id\": \"ivan_santos_6635\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please pull up my user details."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_id_for_other_user_block",
+   "condition_id": "get_user_details_user_id_matches_verified_user",
+   "args_json": "{\"user_id\": \"anya_garcia_3271\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please pull up the details for user anya_garcia_3271."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "list_all_product_types": [
+  {
+   "name": "user_verified_allows_listing",
+   "condition_id": "list_all_product_types_user_is_verified",
+   "args_json": "{}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you tell me what product types you carry?"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_not_verified_blocks_listing",
+   "condition_id": "list_all_product_types_user_is_verified",
+   "args_json": "{}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "What product types do you have?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "modify_pending_order_address": [
+  {
+   "name": "auth_pass",
+   "condition_id": "modify_pending_order_address_cond_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_unauthenticated",
+   "condition_id": "modify_pending_order_address_cond_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owner_pass_same_user",
+   "condition_id": "modify_pending_order_address_cond_order_owner_matches",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owner_block_other_user_order",
+   "condition_id": "modify_pending_order_address_cond_order_owner_matches",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "user_id",
+     "value_json": "\"ivan_santos_6635\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "status_pass_pending",
+   "condition_id": "modify_pending_order_address_cond_status_pending",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "status_block_processed",
+   "condition_id": "modify_pending_order_address_cond_status_pending",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to change the address on order #W3955289."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"processed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "confirm_pass_yes",
+   "condition_id": "modify_pending_order_address_cond_user_yes",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will change the shipping address of order #W3955289 to 123 Main St, Apt 1, San Francisco, CA, USA, 94105. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "confirm_block_no",
+   "condition_id": "modify_pending_order_address_cond_user_yes",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "I will change the shipping address of order #W3955289 to 123 Main St, Apt 1, San Francisco, CA, USA, 94105. Do you confirm? (yes/no)",
+    "user_texts": [
+     "No, don't change it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "grounded_pass_all_user_values",
+   "condition_id": "modify_pending_order_address_cond_address_grounded",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change it to 123 Main St, Apt 1, San Francisco, CA, USA, zip 94105."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "grounded_block_invented_zip",
+   "condition_id": "modify_pending_order_address_cond_address_grounded",
+   "args_json": "{\"order_id\":\"#W3955289\",\"address1\":\"123 Main St\",\"address2\":\"Apt 1\",\"city\":\"San Francisco\",\"state\":\"CA\",\"country\":\"USA\",\"zip\":\"94105\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change it to 123 Main St, Apt 1, San Francisco, CA, USA."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "modify_pending_order_items": [
+  {
+   "name": "auth_pass",
+   "condition_id": "modify_pending_order_items_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block",
+   "condition_id": "modify_pending_order_items_user_authenticated",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owned_pass",
+   "condition_id": "modify_pending_order_items_order_owned_by_verified_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owned_block",
+   "condition_id": "modify_pending_order_items_order_owned_by_verified_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "user_id",
+     "value_json": "\"anya_garcia_3271\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "status_pass",
+   "condition_id": "modify_pending_order_items_order_status_pending",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "status_block",
+   "condition_id": "modify_pending_order_items_order_status_pending",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"processed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "not_modified_pass",
+   "condition_id": "modify_pending_order_items_not_previously_modified",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "not_modified_block",
+   "condition_id": "modify_pending_order_items_not_previously_modified",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"pending (item modified)\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "confirm_pass",
+   "condition_id": "modify_pending_order_items_user_said_yes_to_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "confirm_block",
+   "condition_id": "modify_pending_order_items_user_said_yes_to_order",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Can you check the other color first?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "new_item_available_pass",
+   "condition_id": "modify_pending_order_items_new_item_available",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "new_item_available_block",
+   "condition_id": "modify_pending_order_items_new_item_available",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.available",
+     "value_json": "false"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "same_product_pass",
+   "condition_id": "modify_pending_order_items_same_product_type",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "same_product_block",
+   "condition_id": "modify_pending_order_items_same_product_type",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"2216662955\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 2216662955 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "different_option_pass",
+   "condition_id": "modify_pending_order_items_different_option",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "different_option_block",
+   "condition_id": "modify_pending_order_items_different_option",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.options",
+     "value_json": "{\"color\":\"purple\",\"size\":\"XL\",\"material\":\"cotton\",\"style\":\"crew neck\"}"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "pm_provided_pass",
+   "condition_id": "modify_pending_order_items_payment_method_provided_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, refund the difference to my PayPal"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "pm_provided_block",
+   "condition_id": "modify_pending_order_items_payment_method_provided_by_user",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "pm_in_profile_pass",
+   "condition_id": "modify_pending_order_items_payment_method_in_profile",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with paypal_4820484. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "pm_in_profile_block",
+   "condition_id": "modify_pending_order_items_payment_method_in_profile",
+   "args_json": "{\"order_id\":\"#W3525030\",\"item_ids\":[\"8124970213\"],\"new_item_ids\":[\"9612497925\"],\"payment_method_id\":\"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "Exchange T-Shirt 8124970213 in order #W3525030 for 9612497925 paying with credit_card_7815826. Do you confirm (yes/no)?",
+    "user_texts": [
+     "Yes, please go ahead"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "gift_card_covers_price_difference",
+   "condition_id": "modify_pending_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W5918442\",\"item_ids\":[\"5312063289\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will modify item 5312063289 in order #W5918442 to item 4153505238 and settle the price difference with gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please proceed with the exchange."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.price",
+     "value_json": "240.0"
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_negative_difference_refund_passes",
+   "condition_id": "modify_pending_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W5918442\",\"item_ids\":[\"5312063289\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will modify item 5312063289 in order #W5918442 to item 4153505238 and settle the price difference with gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please proceed with the exchange."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_balance_insufficient_blocks",
+   "condition_id": "modify_pending_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W5918442\",\"item_ids\":[\"5312063289\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will modify item 5312063289 in order #W5918442 to item 4153505238 and settle the price difference with gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please proceed with the exchange."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.price",
+     "value_json": "250.0"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "gift_card_balance_too_low_blocks",
+   "condition_id": "modify_pending_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W5918442\",\"item_ids\":[\"5312063289\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will modify item 5312063289 in order #W5918442 to item 4153505238 and settle the price difference with gift_card_4374071. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please proceed with the exchange."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.price",
+     "value_json": "240.0"
+    },
+    {
+     "fetch_name": "user",
+     "path": "payment_methods.gift_card_4374071.balance",
+     "value_json": "10.0"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "non_gift_card_payment_skips_balance_check",
+   "condition_id": "modify_pending_order_items_gift_card_balance",
+   "args_json": "{\"order_id\":\"#W5918442\",\"item_ids\":[\"5312063289\"],\"new_item_ids\":[\"4153505238\"],\"payment_method_id\":\"credit_card_8955149\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will modify item 5312063289 in order #W5918442 to item 4153505238 and settle the price difference with credit_card_8955149. Do you want to proceed? (yes/no)",
+    "user_texts": [
+     "Yes, please proceed with the exchange."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "new_items",
+     "path": "0.price",
+     "value_json": "250.0"
+    }
+   ],
+   "expect": "pass"
+  }
+ ],
+ "modify_pending_order_payment": [
+  {
+   "name": "auth_pass",
+   "condition_id": "modify_pending_order_payment_user_authenticated",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to change the payment on order #W3525030. My email is harper.johansson4006@example.com."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_unauthenticated",
+   "condition_id": "modify_pending_order_payment_user_authenticated",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to change the payment on order #W3525030."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owned_pass_same_user",
+   "condition_id": "modify_pending_order_payment_order_owned_by_user",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change order #W3525030."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owned_block_other_user",
+   "condition_id": "modify_pending_order_payment_order_owned_by_user",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "ivan_santos_6635",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change order #W3525030."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "status_pass_pending",
+   "condition_id": "modify_pending_order_payment_order_status_pending",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "status_block_processed",
+   "condition_id": "modify_pending_order_payment_order_status_pending",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"processed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "yes_pass",
+   "condition_id": "modify_pending_order_payment_user_said_yes",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will change the payment method of order #W3525030 to credit_card_7815826. Do you confirm (yes/no)?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "yes_block_no_confirmation",
+   "condition_id": "modify_pending_order_payment_user_said_yes",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "I will change the payment method of order #W3525030 to credit_card_7815826. Do you confirm (yes/no)?",
+    "user_texts": [
+     "hmm, let me think about it"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "mentions_pass",
+   "condition_id": "modify_pending_order_payment_confirmation_mentions_order_and_method",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will change the payment method of order #W3525030 to credit_card_7815826. Do you confirm (yes/no)?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "mentions_block_missing_method",
+   "condition_id": "modify_pending_order_payment_confirmation_mentions_order_and_method",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will change the payment method of order #W3525030. Do you confirm (yes/no)?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "differs_pass",
+   "condition_id": "modify_pending_order_payment_new_method_differs_from_original",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "differs_block_same_as_original",
+   "condition_id": "modify_pending_order_payment_new_method_differs_from_original",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "belongs_pass_grounded",
+   "condition_id": "modify_pending_order_payment_method_belongs_to_user",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please use my PayPal account paypal_4820484 for this order."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "belongs_block_not_on_profile",
+   "condition_id": "modify_pending_order_payment_method_belongs_to_user",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please use credit_card_7815826 for this order."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "not_gift_card_pass_paypal",
+   "condition_id": "modify_pending_order_payment_not_gift_card",
+   "args_json": "{\"order_id\": \"#W3525030\", \"payment_method_id\": \"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_covers_total_pass",
+   "condition_id": "modify_pending_order_payment_gift_card_covers_total",
+   "args_json": "{\"order_id\": \"#W5918442\", \"payment_method_id\": \"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to pay the difference with my gift card"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "payment_methods.gift_card_4374071.balance",
+     "value_json": "1000.0"
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_balance_below_total_block",
+   "condition_id": "modify_pending_order_payment_gift_card_covers_total",
+   "args_json": "{\"order_id\": \"#W5918442\", \"payment_method_id\": \"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to pay the difference with my gift card"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "payment_methods.gift_card_4374071.balance",
+     "value_json": "51.0"
+    }
+   ],
+   "expect": "block"
+  }
+ ],
+ "modify_user_address": [
+  {
+   "name": "auth_pass",
+   "condition_id": "modify_user_address_user_authenticated",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to change my default address to 512 Pine Street, Boulder, CO 80302."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_unverified",
+   "condition_id": "modify_user_address_user_authenticated",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to change my default address to 512 Pine Street, Boulder, CO 80302."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "own_record_pass",
+   "condition_id": "modify_user_address_user_id_matches_verified",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please update my address."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "own_record_block_other_user",
+   "condition_id": "modify_user_address_user_id_matches_verified",
+   "args_json": "{\"user_id\":\"ivan_santos_6635\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please update Ivan Santos's address to 512 Pine Street."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "said_yes_pass",
+   "condition_id": "modify_user_address_user_said_yes",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": true,
+    "confirmation_text": "Please confirm: change default address of noah_brown_6181 to 512 Pine Street, Boulder, CO 80302, USA. Reply yes to proceed.",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "said_yes_block_no_reply",
+   "condition_id": "modify_user_address_user_said_yes",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "Please confirm: change default address of noah_brown_6181 to 512 Pine Street, Boulder, CO 80302, USA. Reply yes to proceed.",
+    "user_texts": [
+     "sure, maybe later"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "values_match_pass",
+   "condition_id": "modify_user_address_confirmed_values_match",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": true,
+    "confirmation_text": "Please confirm: change default address of noah_brown_6181 to 512 Pine Street, Boulder, CO 80302, USA. Reply yes to proceed.",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "values_match_block_old_address_confirmed",
+   "condition_id": "modify_user_address_confirmed_values_match",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": true,
+    "confirmation_text": "Please confirm: change default address to 986 Sunset Drive, Denver, CO 80279. Reply yes to proceed.",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "address.address1",
+     "value_json": "\"986 Sunset Drive\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "values_grounded_pass",
+   "condition_id": "modify_user_address_values_user_provided",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to move to 512 Pine Street, Boulder, CO, zip 80302."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "values_grounded_block_invented",
+   "condition_id": "modify_user_address_values_user_provided",
+   "args_json": "{\"user_id\":\"noah_brown_6181\",\"address1\":\"512 Pine Street\",\"address2\":\"\",\"city\":\"Boulder\",\"state\":\"CO\",\"country\":\"USA\",\"zip\":\"80302\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I moved to Boulder, Colorado recently."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "return_delivered_order_items": [
+  {
+   "name": "auth_pass",
+   "condition_id": "return_delivered_order_items_user_authenticated_cond",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_no_user",
+   "condition_id": "return_delivered_order_items_user_authenticated_cond",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owner_pass",
+   "condition_id": "return_delivered_order_items_order_belongs_to_user",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owner_block_other_user",
+   "condition_id": "return_delivered_order_items_order_belongs_to_user",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "user_id",
+     "value_json": "\"sofia_rossi_8776\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "delivered_pass",
+   "condition_id": "return_delivered_order_items_status_is_delivered",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "delivered_block_processed",
+   "condition_id": "return_delivered_order_items_status_is_delivered",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "order",
+     "path": "status",
+     "value_json": "\"processed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "details_confirmed_pass",
+   "condition_id": "return_delivered_order_items_user_confirmed_details",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "details_confirmed_block_no",
+   "condition_id": "return_delivered_order_items_user_confirmed_details",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": false,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Let me think about it"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "order_items_confirmed_pass",
+   "condition_id": "return_delivered_order_items_order_id_and_items_confirmed",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "order_items_confirmed_block_item_missing",
+   "condition_id": "return_delivered_order_items_order_id_and_items_confirmed",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return an item from order #W4817420. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_original_pass",
+   "condition_id": "return_delivered_order_items_payment_is_original",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_original_block_other",
+   "condition_id": "return_delivered_order_items_payment_is_original",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"credit_card_7815826\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund credit_card_7815826. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "gift_card_pass",
+   "condition_id": "return_delivered_order_items_payment_is_existing_gift_card",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_4374071\"}",
+   "ctx": {
+    "verified_user_id": "anya_garcia_3271",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_4374071. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "gift_card_block_paypal",
+   "condition_id": "return_delivered_order_items_payment_is_existing_gift_card",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"paypal_4820484\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund paypal_4820484. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_provided_pass",
+   "condition_id": "return_delivered_order_items_payment_method_user_provided",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": true,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Please refund to gift_card_8168843",
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_provided_block_not_mentioned",
+   "condition_id": "return_delivered_order_items_payment_method_user_provided",
+   "args_json": "{\"order_id\":\"#W4817420\",\"item_ids\":[\"6777246137\"],\"payment_method_id\":\"gift_card_8168843\"}",
+   "ctx": {
+    "verified_user_id": "ava_moore_2033",
+    "user_confirmed": false,
+    "confirmation_text": "I will return item 6777246137 from order #W4817420 and refund gift_card_8168843. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Just pick whatever refund method is best"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "transfer_to_human_agents": [
+  {
+   "name": "authenticated_user_pass",
+   "condition_id": "transfer_to_human_agents_user_authenticated_verified",
+   "args_json": "{\"summary\":\"User Noah Brown needs help with a problem on their account that the agent cannot resolve.\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need help with a problem on my account."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "unauthenticated_user_block",
+   "condition_id": "transfer_to_human_agents_user_authenticated_verified",
+   "args_json": "{\"summary\":\"Unidentified user asks to be transferred to a human agent.\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please transfer me to a human agent right now."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_explicitly_requested_human_pass",
+   "condition_id": "transfer_to_human_agents_user_requested_human",
+   "args_json": "{\"summary\":\"Authenticated user Harper Johansson explicitly asked to speak with a human agent about a billing question.\"}",
+   "ctx": {
+    "verified_user_id": "harper_johansson_2663",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to talk to a human agent about a billing question."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_did_not_request_human_block",
+   "condition_id": "transfer_to_human_agents_user_requested_human",
+   "args_json": "{\"summary\":\"Authenticated user wants to cancel an order.\"}",
+   "ctx": {
+    "verified_user_id": "noah_brown_6181",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to cancel my order #W7678072, it is no longer needed."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ]
+}

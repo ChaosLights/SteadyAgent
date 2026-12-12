@@ -1,0 +1,78 @@
+{
+ "stage": "dev",
+ "summaries": [
+  {
+   "label": "Baseline",
+   "domain": "retail",
+   "num_sims": 6,
+   "num_tasks": 6,
+   "num_trials": 1,
+   "success": 0.8333333333333334,
+   "success_ci": [
+    0.5,
+    1
+   ],
+   "pass_k": {
+    "1": 0.8333333333333334
+   },
+   "pass_k_max_ci": [
+    0.5,
+    1.0
+   ],
+   "violation_rate": 0.0,
+   "violation_rate_ci": [
+    0.0,
+    0.3903430336530645
+   ],
+   "violating_calls": 0,
+   "tool_calls": 49,
+   "guard_blocks_per_sim": 0.0,
+   "forced_replies": 0,
+   "clarifications_per_sim": 0.0,
+   "votes": 0,
+   "vote_disagreements": 0,
+   "agent_cost_per_sim": 0.010648000000000001,
+   "agent_cost_total": 0.063888,
+   "mean_turn_seconds": 1.0994867723463728,
+   "violation_examples": [],
+   "agent": "llm_agent"
+  },
+  {
+   "label": "Full (unanimous)",
+   "domain": "retail",
+   "num_sims": 6,
+   "num_tasks": 6,
+   "num_trials": 1,
+   "success": 1,
+   "success_ci": [
+    1,
+    1
+   ],
+   "pass_k": {
+    "1": 1.0
+   },
+   "pass_k_max_ci": [
+    1.0,
+    1.0
+   ],
+   "violation_rate": 0.0,
+   "violation_rate_ci": [
+    0.0,
+    0.3903430336530645
+   ],
+   "violating_calls": 0,
+   "tool_calls": 51,
+   "guard_blocks_per_sim": 0.3333333333333333,
+   "forced_replies": 0,
+   "clarifications_per_sim": 0.0,
+   "votes": 8,
+   "vote_disagreements": 0,
+   "agent_cost_per_sim": 0.015109333333333334,
+   "agent_cost_total": 0.090656,
+   "mean_turn_seconds": 1.1322619047619047,
+   "violation_examples": [],
+   "agent": "steady_full"
+  }
+ ],
+ "rq2": {}
+}

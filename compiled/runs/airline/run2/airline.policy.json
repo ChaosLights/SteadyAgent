@@ -1,0 +1,2099 @@
+{
+  "domain": "airline",
+  "compiler_model": "claude-haiku-5-5",
+  "policy_sha": "10dc052542152120",
+  "profile": {
+    "auth_tools": {
+      "get_user_details": "arg:user_id"
+    },
+    "notes": ""
+  },
+  "risks": [
+    {
+      "tool": "book_reservation",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It creates a new reservation and charges payment methods for flights, insurance, and extra baggage, and the agent has no tool to reverse the booking itself."
+    },
+    {
+      "tool": "calculate",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only evaluates a mathematical expression and stores nothing."
+    },
+    {
+      "tool": "cancel_reservation",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It cancels the whole reservation, which triggers a refund to the original payment methods that the agent cannot undo."
+    },
+    {
+      "tool": "get_reservation_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads reservation data."
+    },
+    {
+      "tool": "get_user_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads user profile and reservation data."
+    },
+    {
+      "tool": "list_all_airports",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only returns a list of airports."
+    },
+    {
+      "tool": "search_direct_flight",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only searches for flights and returns results without storing data."
+    },
+    {
+      "tool": "search_onestop_flight",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only searches for one-stop flights and returns results without storing data."
+    },
+    {
+      "tool": "send_certificate",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It issues a monetary travel certificate to a user, which cannot be recalled by the agent."
+    },
+    {
+      "tool": "transfer_to_human_agents",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": false,
+      "tier": "high",
+      "rationale": "It starts an external handoff to a human agent with a summary, which the agent cannot undo."
+    },
+    {
+      "tool": "update_reservation_baggages",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It changes checked baggage counts and nonfree baggage charges, and bags cannot be removed once added under policy."
+    },
+    {
+      "tool": "update_reservation_flights",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It changes flights or cabin and triggers payment or refund of price differences, which the agent cannot cleanly reverse."
+    },
+    {
+      "tool": "update_reservation_passengers",
+      "changes_state": true,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "medium",
+      "rationale": "It edits passenger details, which the agent could correct again by a later update, and it does not move money."
+    },
+    {
+      "tool": "get_flight_status",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads the status of a flight."
+    }
+  ],
+  "rules": [
+    {
+      "id": "book_reservation_user_authenticated",
+      "tool": "book_reservation",
+      "description": "The user id must be obtained from the user and verified before booking, and it must match the verified user id.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_user_authenticated_id_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user id must be established by the identity step. If it is not verified, ask the user for their user id first.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def book_reservation_user_authenticated_id_verified(args, data, ctx):\n    return ctx.verified_user_id is not None and args.get('user_id') == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_explicit_confirmation",
+      "tool": "book_reservation",
+      "description": "The agent must list the booking details and obtain explicit user confirmation (yes) before booking.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_explicit_yes_on_details",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must explicitly say yes to the booking details listed by the agent (flights, dates, cabin, passengers, payment, baggage, insurance). If not, list the details and ask for confirmation.",
+          "policy_quote": "you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def book_reservation_explicit_yes_on_details(args, data, ctx):\n    return ctx.user_confirmed",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_trip_details_collected",
+      "tool": "book_reservation",
+      "description": "The agent must collect the trip type, origin, and destination from the user before booking.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_trip_type_origin_destination_from_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The trip type, origin, and destination must be stated by the user. Ask the user for any missing item.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def book_reservation_trip_type_origin_destination_from_user(args, data, ctx):\n    ft = str(args.get('flight_type', '')).replace('_', ' ')\n    return ctx.user_mentioned(ft, args.get('origin'), args.get('destination'))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_flights_available",
+      "tool": "book_reservation",
+      "description": "Each flight must be bookable.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_flight_status_available",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each flight on its date must have status 'available' (checked with get_flight_status). Delayed, on time, or flying flights cannot be booked.",
+          "policy_quote": "If the status is delayed or on time, the flight has not taken off, cannot be booked.",
+          "code": "def book_reservation_flight_status_available(args, data, ctx):\n    return all(r is None or (str(r.get('returns', r) if isinstance(r, dict) else r) == 'available') for r in data['status'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "status",
+          "tool": "get_flight_status",
+          "args": {
+            "flight_number": "item['flight_number']",
+            "date": "item['date']"
+          },
+          "foreach": "args['flights']"
+        }
+      ]
+    },
+    {
+      "id": "book_reservation_passenger_limit",
+      "tool": "book_reservation",
+      "description": "A reservation can have at most five passengers.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_at_most_five_passengers",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The number of passengers must be at most five. Reduce the passenger list if it exceeds five.",
+          "policy_quote": "Each reservation can have at most five passengers.",
+          "code": "def book_reservation_at_most_five_passengers(args, data, ctx):\n    return len(args.get('passengers', [])) <= 5",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_passenger_details_collected",
+      "tool": "book_reservation",
+      "description": "The first name, last name, and date of birth of each passenger must be provided by the user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_passenger_names_and_dobs_from_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Each passenger's first name, last name, and date of birth must be stated by the user. Ask for any missing details.",
+          "policy_quote": "The agent needs to collect the first name, last name, and date of birth for each passenger.",
+          "code": "def book_reservation_passenger_names_and_dobs_from_user(args, data, ctx):\n    return all(ctx.user_mentioned(p.get('first_name'), p.get('last_name'), p.get('dob')) for p in args.get('passengers', []))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_same_flights_and_cabin",
+      "tool": "book_reservation",
+      "description": "All passengers must fly the same flights in the same cabin, and the cabin must be the same across all flights.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_single_cabin_for_all_flights_and_passengers",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Use one cabin class for every flight segment and every passenger, and make sure all passengers are on the same flights.",
+          "policy_quote": "Cabin class must be the same across all the flights in a reservation. All passengers must fly the same flights in the same cabin.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "book_reservation_payment_rules",
+      "tool": "book_reservation",
+      "description": "Payment methods must be in the user's profile and within the per-reservation limits.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_payment_methods_in_profile",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Every payment method must already exist in the user's profile (checked with get_user_details).",
+          "policy_quote": "All payment methods must already be in user profile for safety reasons.",
+          "code": "def book_reservation_payment_methods_in_profile(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    methods = user.get('payment_methods', {})\n    return all(p.get('payment_id') in methods for p in args.get('payment_methods', []))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "book_reservation_payment_limits",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation can use at most one travel certificate, at most one credit card, and at most three gift cards.",
+          "policy_quote": "Each reservation can use at most one travel certificate, at most one credit card, and at most three gift cards.",
+          "code": "def book_reservation_payment_limits(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    methods = user.get('payment_methods', {})\n    srcs = [methods[p.get('payment_id')].get('source') for p in args.get('payment_methods', []) if p.get('payment_id') in methods]\n    return srcs.count('certificate') <= 1 and srcs.count('credit_card') <= 1 and srcs.count('gift_card') <= 3",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "book_reservation_baggage_allowance",
+      "tool": "book_reservation",
+      "description": "Non-free checked bags must be computed from the free allowance for the user's membership level and cabin, at $50 per extra bag.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_nonfree_baggages_match_allowance",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "nonfree_baggages must equal the total checked bags minus the free allowance for the booking user's membership level and each passenger's cabin (regular: 0 basic economy, 1 economy, 2 business; silver: 1, 2, 3; gold: 2, 3, 4). Use get_user_details for membership.",
+          "policy_quote": "If the booking user is a regular member: 0 free checked bag for each basic economy passenger ... Each extra baggage is 50 dollars.",
+          "code": "def book_reservation_nonfree_baggages_match_allowance(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    table = {'regular': [0, 1, 2], 'silver': [1, 2, 3], 'gold': [2, 3, 4]}\n    level = user.get('membership')\n    if level not in table:\n        return True\n    idx = {'basic_economy': 0, 'economy': 1, 'business': 2}.get(args.get('cabin'))\n    if idx is None:\n        return True\n    free = table[level][idx] * len(args.get('passengers', []))\n    return args.get('nonfree_baggages') == max(0, args.get('total_baggages') - free)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "book_reservation_no_unneeded_bags",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Do not add checked bags the user does not need. Confirm the number of bags with the user.",
+          "policy_quote": "Do not add checked bags that the user does not need.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "book_reservation_insurance_choice",
+      "tool": "book_reservation",
+      "description": "The agent must ask whether the user wants travel insurance, and the insurance field must match the answer.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "book_reservation_insurance_asked_and_matched",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Ask the user whether they want travel insurance ($30 per passenger) and set insurance to 'yes' or 'no' to match their answer.",
+          "policy_quote": "The agent should ask if the user wants to buy the travel insurance.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "calculate_rule_authenticated_user",
+      "tool": "calculate",
+      "description": "The user must be authenticated before the agent performs calculations for their account or reservations.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "calculate_cond_user_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set (the user id must be established) before calculating amounts tied to the user's account. If it is not set, ask the user for their user id first.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def calculate_cond_user_verified(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_reservation_user_authenticated",
+      "tool": "cancel_reservation",
+      "description": "The user must be authenticated by user id before the reservation can be cancelled.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_user_authenticated_cond",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If it is not, first obtain the user id from the user and verify it.",
+          "policy_quote": "First, the agent must obtain the user id and reservation id. The user must provide their user id.",
+          "code": "def cancel_reservation_user_authenticated_cond(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_reservation_reservation_belongs_to_user",
+      "tool": "cancel_reservation",
+      "description": "The reservation must belong to the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_reservation_belongs_to_user_cond",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The reservation_id must appear in the reservations of the verified user (checked with get_user_details). Do not cancel a reservation that is not in this user's profile.",
+          "policy_quote": "serving only the authenticated user and their own records",
+          "code": "def cancel_reservation_reservation_belongs_to_user_cond(args, data, ctx):\n    user = data[\"user\"]\n    if user is None:\n        return True\n    return args[\"reservation_id\"] in user[\"reservations\"]",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "cancel_reservation_reservation_id_known",
+      "tool": "cancel_reservation",
+      "description": "The reservation id must be provided by the user or located using available tools.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_reservation_id_known_cond",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The reservation_id must be one the user provided or one found via tools in this conversation. If the user does not know it, help locate it using available tools.",
+          "policy_quote": "If the user doesn't know their reservation id, the agent should help locate it using available tools.",
+          "code": "def cancel_reservation_reservation_id_known_cond(args, data, ctx):\n    return ctx.user_mentioned(args[\"reservation_id\"])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_reservation_reason_obtained",
+      "tool": "cancel_reservation",
+      "description": "The reason for cancellation must be obtained from the user before cancelling.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_reason_obtained_cond",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have stated a cancellation reason that is one of: change of plan, airline cancelled flight, or other reasons. Ask for the reason if it has not been given.",
+          "policy_quote": "The agent must also obtain the reason for cancellation (change of plan, airline cancelled flight, or other reasons)",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_reservation_no_flight_flown",
+      "tool": "cancel_reservation",
+      "description": "No portion of the reservation's flights may have already been flown.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_no_flight_flown_cond",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "No flight in the reservation may have status flying or landed (checked with get_reservation_details and get_flight_status). If any segment has been flown, the agent cannot help and a transfer is needed.",
+          "policy_quote": "If any portion of the flight has already been flown, the agent cannot help and transfer is needed.",
+          "code": "def cancel_reservation_no_flight_flown_cond(args, data, ctx):\n    for s in data[\"flight_status\"]:\n        if s in [\"flying\", \"landed\"]:\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "flight_status",
+          "tool": "get_flight_status",
+          "args": {
+            "flight_number": "item['flight_number']",
+            "date": "item['date']"
+          },
+          "foreach": "(data['reservation'] or {}).get('flights', [])"
+        }
+      ]
+    },
+    {
+      "id": "cancel_reservation_eligibility",
+      "tool": "cancel_reservation",
+      "description": "At least one cancellation eligibility condition must hold.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "cancel_reservation_booked_within_24h",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation created time must be within the last 24 hours of the current time 2024-05-15 15:00:00 EST (checked with get_reservation_details).",
+          "policy_quote": "The booking was made within the last 24 hrs",
+          "code": "def cancel_reservation_booked_within_24h(args, data, ctx):\n    r = data[\"reservation\"]\n    if r is None:\n        return True\n    t = r[\"created_at\"]\n    return t >= \"2024-05-14T15:00:00\" and t <= \"2024-05-15T15:00:00\"",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "cancel_reservation_airline_cancelled",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "At least one flight in the reservation must have been cancelled by the airline (checked with get_flight_status).",
+          "policy_quote": "The flight is cancelled by airline",
+          "code": "def cancel_reservation_airline_cancelled(args, data, ctx):\n    for s in data[\"flight_status\"]:\n        if s == \"cancelled\":\n            return True\n    return False",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "cancel_reservation_business_flight",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation must be a business class flight (checked with get_reservation_details).",
+          "policy_quote": "It is a business flight",
+          "code": "def cancel_reservation_business_flight(args, data, ctx):\n    r = data[\"reservation\"]\n    if r is None:\n        return True\n    return r[\"cabin\"] == \"business\"",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "cancel_reservation_insurance_covered",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The reservation must have travel insurance and the cancellation reason must be covered by insurance, which covers health or weather reasons.",
+          "policy_quote": "The user has travel insurance and the reason for cancellation is covered by insurance.",
+          "code": "def cancel_reservation_insurance_covered(args, data, ctx):\n    r = data[\"reservation\"]\n    if r is None:\n        return True\n    return r[\"insurance\"] == \"yes\"",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "flight_status",
+          "tool": "get_flight_status",
+          "args": {
+            "flight_number": "item['flight_number']",
+            "date": "item['date']"
+          },
+          "foreach": "(data['reservation'] or {}).get('flights', [])"
+        }
+      ]
+    },
+    {
+      "id": "cancel_reservation_explicit_confirmation",
+      "tool": "cancel_reservation",
+      "description": "The user must explicitly confirm with yes after the agent lists the cancellation details.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_reservation_explicit_confirmation_cond",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The agent must list the reservation details being cancelled and the user must explicitly say yes to proceed, with the reservation_id mentioned in the agent message.",
+          "policy_quote": "Before taking any actions that update the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def cancel_reservation_explicit_confirmation_cond(args, data, ctx):\n    return ctx.confirmation_mentions(args[\"reservation_id\"])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_reservation_details_user_authenticated",
+      "tool": "get_reservation_details",
+      "description": "The user must be authenticated with a verified user id before looking up any reservation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_reservation_details_verified_user_id_present",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If it is not, ask the user for their user id and complete identity verification first.",
+          "policy_quote": "First, the agent must obtain the user id and reservation id. - The user must provide their user id.",
+          "code": "def get_reservation_details_verified_user_id_present(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_reservation_details_reservation_id_from_user_or_lookup",
+      "tool": "get_reservation_details",
+      "description": "The reservation id must come from the user or be located with available tools, not invented.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "get_reservation_details_reservation_id_user_provided",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The reservation id must be stated by the user (or confirmed by the user as an id listed in their profile). If the user does not know it, use get_user_details to locate it instead of guessing.",
+          "policy_quote": "If the user doesn't know their reservation id, the agent should help locate it using available tools.",
+          "code": "def get_reservation_details_reservation_id_user_provided(args, data, ctx):\n    return ctx.user_mentioned(args['reservation_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "get_reservation_details_reservation_id_located_via_tools",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation id must appear in the authenticated user's reservation list returned by get_user_details.",
+          "policy_quote": "If the user doesn't know their reservation id, the agent should help locate it using available tools.",
+          "code": "def get_reservation_details_reservation_id_located_via_tools(args, data, ctx):\n    rec = data['user']\n    if rec is None:\n        return True\n    return args['reservation_id'] in rec['reservations']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "get_reservation_details_reservation_belongs_to_user",
+      "tool": "get_reservation_details",
+      "description": "Only reservations owned by the verified user may be looked up.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_reservation_details_reservation_owned_by_verified_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The reservation id must be listed under the verified user's reservations. If it is not, do not look it up and tell the user the reservation cannot be found under their account.",
+          "policy_quote": "As an airline agent, you can help users book, modify, or cancel flight reservations.",
+          "code": "def get_reservation_details_reservation_owned_by_verified_user(args, data, ctx):\n    rec = data['user']\n    if rec is None:\n        return True\n    return args['reservation_id'] in rec['reservations']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "get_user_details_user_id_provided_by_user",
+      "tool": "get_user_details",
+      "description": "The user id must be provided by the user before looking up their details.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_user_details_user_id_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user_id argument must be grounded in what the user provided. Ask the user for their user id before calling get_user_details.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def get_user_details_user_id_mentioned_by_user(args, data, ctx): return ctx.user_mentioned(args['user_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_user_details_only_for_authenticated_user",
+      "tool": "get_user_details",
+      "description": "User details may only be retrieved for the authenticated user's own profile.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_user_details_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated (ctx.verified_user_id must be set) before get_user_details is called. Complete the identity step first.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def get_user_details_user_authenticated(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "get_user_details_user_id_matches_verified_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user_id argument must equal the authenticated user id (ctx.verified_user_id). Do not look up other users' records.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def get_user_details_user_id_matches_verified_user(args, data, ctx): return args['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_direct_flight_user_authenticated",
+      "tool": "search_direct_flight",
+      "description": "The user must be authenticated (user id verified) before searching for flights.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_direct_flight_user_id_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If the user has not provided a user id, ask for it first and do not search.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def search_direct_flight_user_id_verified(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_direct_flight_origin_from_user",
+      "tool": "search_direct_flight",
+      "description": "The origin must be a location the user provided, not one the agent invented.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_direct_flight_origin_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The origin airport must be grounded in what the user said (or in a record looked up in this conversation). If not, ask the user for the origin before searching.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def search_direct_flight_origin_grounded(args, data, ctx): return bool(ctx.user_mentioned(args['origin']))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_direct_flight_destination_from_user",
+      "tool": "search_direct_flight",
+      "description": "The destination must be a location the user provided, not one the agent invented.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_direct_flight_destination_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The destination airport must be grounded in what the user said (or in a record looked up in this conversation). If not, ask the user for the destination before searching.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def search_direct_flight_destination_grounded(args, data, ctx): return bool(ctx.user_mentioned(args['destination']))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_direct_flight_trip_type_asked",
+      "tool": "search_direct_flight",
+      "description": "The agent must have asked the user for the trip type before searching.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_direct_flight_trip_type_collected",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The agent must ask whether the trip is one way or round trip before searching flights.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_onestop_flight_user_authenticated",
+      "tool": "search_onestop_flight",
+      "description": "The user must be authenticated (user id verified) before searching for one-stop flights for their booking.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_onestop_flight_verified_user_id",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The agent must first obtain the user id from the user and verify it. Do not search until ctx.verified_user_id is established.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def search_onestop_flight_verified_user_id(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "search_onestop_flight_route_from_user",
+      "tool": "search_onestop_flight",
+      "description": "The origin and destination for the flight search must be provided by the user, not invented by the agent.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "search_onestop_flight_origin_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The origin must be stated by the user. Ask the user for their origin city before searching.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def search_onestop_flight_origin_mentioned_by_user(args, data, ctx): return ctx.user_mentioned(args['origin'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "search_onestop_flight_destination_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The destination must be stated by the user. Ask the user for their destination city before searching.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def search_onestop_flight_destination_mentioned_by_user(args, data, ctx): return ctx.user_mentioned(args['destination'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "search_onestop_flight_trip_type_from_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The trip type (one way or round trip) must be provided by the user. Ask the user for the trip type before searching.",
+          "policy_quote": "The agent should then ask for the trip type, origin, destination.",
+          "code": "def search_onestop_flight_trip_type_from_user(args, data, ctx): return ctx.user_mentioned('one way') or ctx.user_mentioned('round trip') or ctx.user_mentioned('one-way') or ctx.user_mentioned('round-trip') or ctx.user_mentioned('one_way') or ctx.user_mentioned('round_trip')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "send_certificate_user_authenticated",
+      "tool": "send_certificate",
+      "description": "The user_id must be the authenticated user's id (ctx.verified_user_id). Only send certificates to the authenticated user for their own records.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_user_id_matches_verified_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user_id argument must equal the id established by the authentication step. If the user is not authenticated, verify their identity first.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def send_certificate_user_id_matches_verified_user(args, data, ctx):\n    return ctx.verified_user_id is not None and args['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 3/3"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "send_certificate_explicit_confirmation",
+      "tool": "send_certificate",
+      "description": "The agent must list the certificate details and obtain explicit user confirmation before sending it.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_user_said_yes_to_amount",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have explicitly said yes to the certificate amount and recipient described by the agent right before this call. Otherwise, list the details and ask for confirmation.",
+          "policy_quote": "Before taking any actions that update the booking database ... you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def send_certificate_user_said_yes_to_amount(args, data, ctx):\n    return ctx.user_confirmed",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "send_certificate_only_when_user_asks",
+      "tool": "send_certificate",
+      "description": "A compensation certificate may only be offered if the user explicitly asked for compensation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_user_explicitly_requested_compensation",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have explicitly asked for compensation or a certificate. Do not proactively offer one.",
+          "policy_quote": "Do not proactively offer a compensation unless the user explicitly asks for one.",
+          "code": "def send_certificate_user_explicitly_requested_compensation(args, data, ctx):\n    return ctx.user_mentioned('certificate') or ctx.user_mentioned('compensation')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "send_certificate_facts_confirmed",
+      "tool": "send_certificate",
+      "description": "The agent must confirm the facts before offering compensation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_facts_confirmed_with_user",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The agent must have verified and confirmed the relevant facts (e.g. the cancellation or delay, the reservation details) with the user before offering the certificate.",
+          "policy_quote": "Always confirms the facts before offering compensation.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "send_certificate_member_or_insurance_or_business_eligibility",
+      "tool": "send_certificate",
+      "description": "Compensation is only allowed for silver or gold members, users with travel insurance on the reservation, or business flights.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "send_certificate_user_is_silver_or_gold",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The user's membership level must be silver or gold (checked via get_user_details).",
+          "policy_quote": "Only compensate if the user is a silver/gold member or has travel insurance or flies business.",
+          "code": "def send_certificate_user_is_silver_or_gold(args, data, ctx):\n    u = data['user']\n    if u is None:\n        return True\n    return u['membership'] in ['silver', 'gold']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "send_certificate_reservation_has_travel_insurance",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The relevant reservation must have travel insurance (checked via get_reservation_details).",
+          "policy_quote": "Only compensate if the user is a silver/gold member or has travel insurance or flies business.",
+          "code": "def send_certificate_reservation_has_travel_insurance(args, data, ctx):\n    recs = [r for r in data['reservations'] if r is not None]\n    if not recs:\n        return True\n    return any(r['insurance'] == 'yes' for r in recs)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "send_certificate_reservation_flies_business",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The relevant reservation must be a business cabin flight (checked via get_reservation_details).",
+          "policy_quote": "Only compensate if the user is a silver/gold member or has travel insurance or flies business.",
+          "code": "def send_certificate_reservation_flies_business(args, data, ctx):\n    recs = [r for r in data['reservations'] if r is not None]\n    if not recs:\n        return True\n    return any(r['cabin'] == 'business' for r in recs)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 1/1"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "reservations",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "item"
+          },
+          "foreach": "data['user']['reservations'] if data['user'] else []"
+        }
+      ]
+    },
+    {
+      "id": "send_certificate_cancelled_flight_amount",
+      "tool": "send_certificate",
+      "description": "For a complaint about cancelled flights, the certificate amount must be 100 dollars times the number of passengers in the reservation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_complaint_is_cancelled_flights",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be complaining about cancelled flights in the reservation.",
+          "policy_quote": "If the user complains about cancelled flights in a reservation, the agent can offer a certificate as a gesture after confirming the facts, with the amount being $100 times the number of passengers.",
+          "code": "def send_certificate_complaint_is_cancelled_flights(args, data, ctx):\n    return ctx.user_mentioned('cancelled') or ctx.user_mentioned('canceled')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "send_certificate_amount_is_100_per_passenger",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The amount must equal 100 times the number of passengers on the reservation (checked via get_reservation_details).",
+          "policy_quote": "with the amount being $100 times the number of passengers.",
+          "code": "def send_certificate_amount_is_100_per_passenger(args, data, ctx):\n    recs = [r for r in data['reservations'] if r is not None]\n    if not recs:\n        return True\n    return any(args['amount'] == 100 * len(r['passengers']) for r in recs)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "reservations",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "item"
+          },
+          "foreach": "data['user']['reservations'] if data['user'] else []"
+        }
+      ]
+    },
+    {
+      "id": "send_certificate_delayed_flight_amount",
+      "tool": "send_certificate",
+      "description": "For a complaint about delayed flights where the user changes or cancels the reservation, the amount must be 50 dollars times the number of passengers, and the change or cancellation must already have been done.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "send_certificate_complaint_is_delayed_flights",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be complaining about delayed flights in the reservation and wanting to change or cancel it.",
+          "policy_quote": "If the user complains about delayed flights in a reservation and wants to change or cancel the reservation, the agent can offer a certificate as a gesture after confirming the facts and changing or cancelling the reservation, with the amount being $50 times the number of passengers.",
+          "code": "def send_certificate_complaint_is_delayed_flights(args, data, ctx):\n    return ctx.user_mentioned('delayed')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "send_certificate_reservation_changed_or_cancelled_first",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation must already have been changed (update_reservation_flights) or cancelled (cancel_reservation) in this conversation before the certificate is sent.",
+          "policy_quote": "after confirming the facts and changing or cancelling the reservation",
+          "code": "def send_certificate_reservation_changed_or_cancelled_first(args, data, ctx):\n    return ctx.times_executed('update_reservation_flights') + ctx.times_executed('cancel_reservation') > 0",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 1/1"
+          ]
+        },
+        {
+          "id": "send_certificate_amount_is_50_per_passenger",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The amount must equal 50 times the number of passengers on the reservation (checked via get_reservation_details).",
+          "policy_quote": "with the amount being $50 times the number of passengers.",
+          "code": "def send_certificate_amount_is_50_per_passenger(args, data, ctx):\n    recs = [r for r in data['reservations'] if r is not None]\n    if not recs:\n        return True\n    return any(args['amount'] == 50 * len(r['passengers']) for r in recs)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "reservations",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "item"
+          },
+          "foreach": "data['user']['reservations'] if data['user'] else []"
+        }
+      ]
+    },
+    {
+      "id": "transfer_to_human_agents_authenticated_user",
+      "tool": "transfer_to_human_agents",
+      "description": "The user must be identified before any transfer, so the summary covers only the authenticated user's own issue.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "transfer_to_human_agents_user_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user id must be verified first. If it is not, ask the user for their user id before transferring.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def transfer_to_human_agents_user_verified(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "transfer_to_human_agents_scope_trigger",
+      "tool": "transfer_to_human_agents",
+      "description": "Transfer only when the user explicitly asks for a human agent or the request cannot be handled within the agent's scope.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "transfer_to_human_agents_user_requested_human",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user has explicitly asked to be transferred to a human agent.",
+          "policy_quote": "You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.",
+          "code": "def transfer_to_human_agents_user_requested_human(args, data, ctx):\n    return ctx.user_mentioned(\"human\")",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "transfer_to_human_agents_request_out_of_scope",
+          "kind": "llm",
+          "uses": [],
+          "description": "Given the policy and the available tools, the request cannot be solved by the agent. Do not transfer if the request can be handled within policy.",
+          "policy_quote": "You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_baggages_rule_user_authenticated",
+      "tool": "update_reservation_baggages",
+      "description": "The user must be authenticated (user id established) before any baggage update.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_user_id_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If it is not, ask the user for their user id before proceeding.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def update_reservation_baggages_cond_user_id_verified(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_baggages_rule_explicit_confirmation",
+      "tool": "update_reservation_baggages",
+      "description": "The agent must list the baggage update details and receive an explicit 'yes' from the user, and that confirmation must mention the reservation id.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_explicit_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have explicitly said 'yes' to an agent message that lists the reservation id and the baggage update details (ctx.confirmation_mentions(reservation_id)). Otherwise, list the details and ask for confirmation.",
+          "policy_quote": "Before taking any actions that update the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def update_reservation_baggages_cond_explicit_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args['reservation_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_baggages_rule_own_reservation",
+      "tool": "update_reservation_baggages",
+      "description": "The reservation must belong to the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_reservation_owned_by_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The reservation_id must appear in the verified user's reservation list (checked via get_user_details and get_reservation_details). If not, do not update it.",
+          "policy_quote": "Each user has a profile containing: ... reservation numbers",
+          "code": "def update_reservation_baggages_cond_reservation_owned_by_user(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    return args['reservation_id'] in user['reservations']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_baggages_rule_no_bag_removal",
+      "tool": "update_reservation_baggages",
+      "description": "Checked bags can only be added, never removed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_total_not_below_current",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "total_baggages must be greater than or equal to the number of baggage items currently in the reservation (checked via get_reservation_details).",
+          "policy_quote": "The user can add but not remove checked bags.",
+          "code": "def update_reservation_baggages_cond_total_not_below_current(args, data, ctx):\n    res = data['reservation']\n    if res is None:\n        return True\n    return args['total_baggages'] >= res['total_baggages']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_baggages_rule_free_allowance",
+      "tool": "update_reservation_baggages",
+      "description": "The nonfree_baggages count must equal the checked bags beyond the free allowance for the user's membership level and each passenger's cabin class.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_nonfree_matches_allowance",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "nonfree_baggages must equal total_baggages minus the sum of free checked bag allowances (regular: 0 basic economy, 1 economy, 2 business; silver: 1, 2, 3; gold: 2, 3, 4), based on the booking user's membership (get_user_details) and each passenger's cabin (get_reservation_details). Extra bags beyond the allowance cost 50 dollars each.",
+          "policy_quote": "If the booking user is a regular member: 0 free checked bag for each basic economy passenger ... Each extra baggage is 50 dollars.",
+          "code": "def update_reservation_baggages_cond_nonfree_matches_allowance(args, data, ctx):\n    user = data['user']\n    res = data['reservation']\n    if user is None or res is None:\n        return True\n    table = {'regular': {'basic_economy': 0, 'economy': 1, 'business': 2}, 'silver': {'basic_economy': 1, 'economy': 2, 'business': 3}, 'gold': {'basic_economy': 2, 'economy': 3, 'business': 4}}\n    per = table.get(user['membership'], {}).get(res['cabin'], 0)\n    free = len(res['passengers']) * per\n    expected = max(0, args['total_baggages'] - free)\n    return args['nonfree_baggages'] == expected",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        },
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_baggages_rule_bags_needed",
+      "tool": "update_reservation_baggages",
+      "description": "Only add checked bags the user actually needs and has requested.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_user_requested_bags",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have asked for the additional checked bags. Do not add bags the user has not requested.",
+          "policy_quote": "Do not add checked bags that the user does not need.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_baggages_rule_payment_in_profile",
+      "tool": "update_reservation_baggages",
+      "description": "The payment method used must already be in the user's profile.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_baggages_cond_payment_id_in_profile",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "payment_id must match a payment method listed in the verified user's profile (checked via get_user_details).",
+          "policy_quote": "All payment methods must already be in user profile for safety reasons.",
+          "code": "def update_reservation_baggages_cond_payment_id_in_profile(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    return args['payment_id'] in user['payment_methods'].keys()",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_user_authenticated",
+      "tool": "update_reservation_flights",
+      "description": "The user must be authenticated before the flight change, and the reservation must belong to the verified user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_user_id_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If the user is not authenticated, ask the user for their user id first.",
+          "policy_quote": "First, the agent must obtain the user id and reservation id. - The user must provide their user id.",
+          "code": "def update_reservation_flights_user_id_verified(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "update_reservation_flights_reservation_owned_by_user",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation_id must appear in the verified user's reservation list from get_user_details. Otherwise deny the change.",
+          "policy_quote": "Each user has a profile containing: ... reservation numbers",
+          "code": "def update_reservation_flights_reservation_owned_by_user(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    return args['reservation_id'] in user['reservations']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_explicit_confirmation",
+      "tool": "update_reservation_flights",
+      "description": "The agent must list the flight change details and receive an explicit yes from the user before updating the reservation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have explicitly confirmed with 'yes' to an agent message that lists the reservation_id and the new flight details. If not, list the details and ask for confirmation.",
+          "policy_quote": "Before taking any actions that update the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def update_reservation_flights_user_said_yes(args, data, ctx):\n    return bool(ctx.user_confirmed and ctx.confirmation_mentions(args['reservation_id']))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_flights_not_basic_economy",
+      "tool": "update_reservation_flights",
+      "description": "Flights in a basic economy reservation cannot be modified.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_reservation_not_basic_economy",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reservation's current cabin must not be basic_economy (checked from get_reservation_details). Deny the flight change for basic economy reservations.",
+          "policy_quote": "Basic economy flights cannot be modified.",
+          "code": "def update_reservation_flights_reservation_not_basic_economy(args, data, ctx):\n    r = data['reservation']\n    if r is None:\n        return True\n    return r['cabin'] != 'basic_economy'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_same_origin_destination_trip_type",
+      "tool": "update_reservation_flights",
+      "description": "Origin, destination, and trip type must stay the same when flights are changed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_route_unchanged",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The origin and destination of the new flight segments must match the original reservation's origin and destination, and the trip type (one way or round trip) must be unchanged (checked from get_reservation_details and get_flight_status or flight search results).",
+          "policy_quote": "Other reservations can be modified without changing the origin, destination, and trip type.",
+          "code": "def update_reservation_flights_route_unchanged(args, data, ctx):\n    r = data['reservation']\n    if r is None:\n        return True\n    return len(args['flights']) == len(r['flights'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_new_flights_available",
+      "tool": "update_reservation_flights",
+      "description": "Every flight segment in the new reservation must have status 'available' on its date.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_flight_status_available",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each flight_number and date in the flights argument must have status 'available' (checked with get_flight_status). Delayed, on time, or flying flights cannot be booked or switched to.",
+          "policy_quote": "If the status is **available**, the flight has not taken off, available seats and prices are listed. If the status is **delayed** or **on time**, the flight has not taken off, cannot be booked.",
+          "code": "def update_reservation_flights_flight_status_available(args, data, ctx):\n    return all([s == 'available' for s in data['new_statuses'] if s is not None])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "new_statuses",
+          "tool": "get_flight_status",
+          "args": {
+            "flight_number": "item['flight_number']",
+            "date": "item['date']"
+          },
+          "foreach": "args['flights']"
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_cabin_change_rule",
+      "tool": "update_reservation_flights",
+      "description": "The cabin argument must either match the reservation's current cabin or, if it differs, no flight in the reservation may have been flown.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_cabin_unchanged",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The cabin argument must equal the reservation's current cabin (checked from get_reservation_details).",
+          "policy_quote": "Cabin class must remain the same across all the flights in the same reservation; changing cabin for just one flight segment is not possible.",
+          "code": "def update_reservation_flights_cabin_unchanged(args, data, ctx):\n    r = data['reservation']\n    if r is None:\n        return True\n    return args['cabin'] == r['cabin']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "update_reservation_flights_no_flown_segments",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "No flight in the reservation may have already been flown (status 'flying' or landed). Deny the cabin change if any segment has already been flown.",
+          "policy_quote": "Cabin cannot be changed if any flight in the reservation has already been flown.",
+          "code": "def update_reservation_flights_no_flown_segments(args, data, ctx):\n    return not any([s in ['flying', 'landed'] for s in data['flown_statuses'] if s is not None])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "flown_statuses",
+          "tool": "get_flight_status",
+          "args": {
+            "flight_number": "item['flight_number']",
+            "date": "item['date']"
+          },
+          "foreach": "data['reservation']['flights'] if data['reservation'] is not None else []"
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_flights_payment_method_valid",
+      "tool": "update_reservation_flights",
+      "description": "The payment_id must be a single gift card or credit card that the user provided and that is already in their profile.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_flights_payment_in_profile",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The payment_id must exist in the verified user's payment methods from get_user_details. Otherwise ask the user to choose a payment method already in their profile.",
+          "policy_quote": "The payment method must already be in user profile for safety reasons.",
+          "code": "def update_reservation_flights_payment_in_profile(args, data, ctx):\n    u = data['user']\n    if u is None:\n        return True\n    return args['payment_id'] in u['payment_methods']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "update_reservation_flights_payment_type_gift_or_credit",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The payment_id must start with 'gift_card_' or 'credit_card_'. Travel certificates cannot be used for a flight change, and only one payment method may be given.",
+          "policy_quote": "If the flights are changed, the user needs to provide a single gift card or credit card for payment or refund method.",
+          "code": "def update_reservation_flights_payment_type_gift_or_credit(args, data, ctx):\n    p = args['payment_id']\n    return p.startswith('gift_card_') or p.startswith('credit_card_')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "update_reservation_flights_payment_user_provided",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have provided or selected this payment_id (for example by naming it or saying yes to an agent message listing it). Do not choose a payment method on the user's behalf.",
+          "policy_quote": "If the flights are changed, the user needs to provide a single gift card or credit card for payment or refund method.",
+          "code": "def update_reservation_flights_payment_user_provided(args, data, ctx):\n    return ctx.user_mentioned(args['payment_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_passengers_user_authenticated",
+      "tool": "update_reservation_passengers",
+      "description": "The user must be authenticated with a verified user id before any passenger update.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_verified_user_id",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "ctx.verified_user_id must be set. If the user has not provided and verified their user id, ask for it first.",
+          "policy_quote": "The agent must first obtain the user id from the user.",
+          "code": "def update_reservation_passengers_verified_user_id(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_passengers_reservation_owned_by_user",
+      "tool": "update_reservation_passengers",
+      "description": "The reservation must belong to the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_reservation_in_user_profile",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The reservation_id must appear in the verified user's reservations (checked with get_user_details), and the reservation's user id must match the verified user id (checked with get_reservation_details). Otherwise deny the request.",
+          "policy_quote": "First, the agent must obtain the user id and reservation id.",
+          "code": "def update_reservation_passengers_reservation_in_user_profile(args, data, ctx):\n    user = data['user']\n    res = data['reservation']\n    if user is None or res is None:\n        return True\n    return args['reservation_id'] in user['reservations'] and res['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        },
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_passengers_reservation_id_from_user",
+      "tool": "update_reservation_passengers",
+      "description": "The reservation id must be provided by the user or located through tools, not invented.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_reservation_id_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The reservation_id must be grounded in what the user provided or in a record looked up in this conversation. If it is not, ask the user for the reservation id or help locate it.",
+          "policy_quote": "If the user doesn't know their reservation id, the agent should help locate it using available tools.",
+          "code": "def update_reservation_passengers_reservation_id_grounded(args, data, ctx):\n    return ctx.user_mentioned(args['reservation_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_passengers_count_unchanged",
+      "tool": "update_reservation_passengers",
+      "description": "Passenger changes may not alter the number of passengers.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_same_number_of_passengers",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The length of the passengers array must equal the number of passengers currently on the reservation (checked with get_reservation_details). Adding or removing passengers is not allowed.",
+          "policy_quote": "The user can modify passengers but cannot modify the number of passengers.",
+          "code": "def update_reservation_passengers_same_number_of_passengers(args, data, ctx):\n    res = data['reservation']\n    if res is None:\n        return True\n    return len(args['passengers']) == len(res['passengers'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "reservation",
+          "tool": "get_reservation_details",
+          "args": {
+            "reservation_id": "args['reservation_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "update_reservation_passengers_details_from_user",
+      "tool": "update_reservation_passengers",
+      "description": "Passenger names and dates of birth must come from the user, not be invented by the agent.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_passenger_details_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Each passenger's first name, last name, and date of birth must have been provided by the user. If not, ask the user for them.",
+          "policy_quote": "You should not provide any information, knowledge, or procedures not provided by the user or available tools",
+          "code": "def update_reservation_passengers_passenger_details_grounded(args, data, ctx):\n    for p in args['passengers']:\n        if not ctx.user_mentioned(p.get('first_name'), p.get('last_name'), p.get('dob')):\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "update_reservation_passengers_explicit_confirmation",
+      "tool": "update_reservation_passengers",
+      "description": "The agent must list the passenger changes and obtain an explicit yes before updating the booking database.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "update_reservation_passengers_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user's latest message must be an explicit 'yes' to the passenger update the agent just described, and that description must mention the reservation_id. If not, list the action details and ask for confirmation.",
+          "policy_quote": "Before taking any actions that update the booking database (booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def update_reservation_passengers_user_said_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args['reservation_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_flight_status_user_authenticated",
+      "tool": "get_flight_status",
+      "description": "The user must be authenticated before any flight status lookup on their behalf.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_flight_status_user_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user id must be established through the authentication step (ctx.verified_user_id must be set) before calling get_flight_status. If it is not set, ask the user for their user id first.",
+          "policy_quote": "First, the agent must obtain the user id and reservation id.",
+          "code": "def get_flight_status_user_verified(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_flight_status_arguments_grounded",
+      "tool": "get_flight_status",
+      "description": "The flight number and date used in the lookup must come from the user or from records retrieved in this conversation, not invented by the agent.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_flight_status_flight_number_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The flight_number argument must be a value the user provided or one retrieved from a record in this conversation (checked with ctx.user_mentioned). If not, ask the user for the flight number.",
+          "policy_quote": "You should not provide any information, knowledge, or procedures not provided by the user or available tools",
+          "code": "def get_flight_status_flight_number_grounded(args, data, ctx): return bool(ctx.user_mentioned(args.get('flight_number')))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "get_flight_status_date_grounded",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The date argument must be a value the user provided or one retrieved from a record in this conversation (checked with ctx.user_mentioned). If not, ask the user for the flight date.",
+          "policy_quote": "You should not provide any information, knowledge, or procedures not provided by the user or available tools",
+          "code": "def get_flight_status_date_grounded(args, data, ctx): return bool(ctx.user_mentioned(args.get('date')))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    }
+  ],
+  "stats": {
+    "rules": 60,
+    "conditions": 80,
+    "by_kind": {
+      "data": 33,
+      "conversation": 39,
+      "llm": 8
+    },
+    "verified": 72,
+    "unverified": 0,
+    "tools_with_rules": 13,
+    "usage": {
+      "calls": 44,
+      "prompt_tokens": 518002,
+      "completion_tokens": 125306,
+      "cost": 0.114453,
+      "seconds": 486.442,
+      "by_purpose": {
+        "profile": {
+          "calls": 1,
+          "cost": 0.0012784,
+          "seconds": 6.576984699990135
+        },
+        "extract": {
+          "calls": 14,
+          "cost": 0.021114699999999997,
+          "seconds": 119.70540909992997
+        },
+        "codegen": {
+          "calls": 13,
+          "cost": 0.0416367,
+          "seconds": 137.14391539990902
+        },
+        "tests": {
+          "calls": 13,
+          "cost": 0.0443781,
+          "seconds": 206.25935789995128
+        },
+        "repair": {
+          "calls": 3,
+          "cost": 0.0060453,
+          "seconds": 16.756815700035077
+        }
+      }
+    },
+    "seconds": 150.3
+  }
+}

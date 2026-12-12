@@ -1,0 +1,42 @@
+{
+ "stage": "smoke",
+ "summaries": [
+  {
+   "label": "Baseline",
+   "domain": "retail",
+   "num_sims": 1,
+   "num_tasks": 1,
+   "num_trials": 1,
+   "success": 0,
+   "success_ci": [
+    0,
+    0
+   ],
+   "pass_k": {
+    "1": 0.0
+   },
+   "pass_k_max_ci": [
+    0.0,
+    0.0
+   ],
+   "violation_rate": 0.0,
+   "violation_rate_ci": [
+    0.0,
+    0.7934567085261071
+   ],
+   "violating_calls": 0,
+   "tool_calls": 8,
+   "guard_blocks_per_sim": 0.0,
+   "forced_replies": 0,
+   "clarifications_per_sim": 0.0,
+   "votes": 0,
+   "vote_disagreements": 0,
+   "agent_cost_per_sim": 0.013734800000000002,
+   "agent_cost_total": 0.013734800000000002,
+   "mean_turn_seconds": 0.9064718230779713,
+   "violation_examples": [],
+   "agent": "llm_agent"
+  }
+ ],
+ "rq2": {}
+}

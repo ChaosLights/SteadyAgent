@@ -1,0 +1,2012 @@
+{
+ "book_reservation": [
+  {
+   "name": "user_id_matches_verified",
+   "condition_id": "book_reservation_user_id_verified",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_not_authenticated",
+   "condition_id": "book_reservation_user_id_verified",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Book a flight for me, my id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_said_yes_to_booking_details",
+   "condition_id": "book_reservation_user_said_yes",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": true,
+    "confirmation_text": "Please confirm: book HAT001 on 2024-05-01 in economy for Amelia Ahmed, paid with credit_card_4421486, 1 nonfree bag. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_did_not_confirm_booking",
+   "condition_id": "book_reservation_user_said_yes",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "Please confirm: book HAT001 on 2024-05-01 in economy for Amelia Ahmed. Shall I proceed?",
+    "user_texts": [
+     "Let me think about it first"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "origin_destination_given_by_user",
+   "condition_id": "book_reservation_origin_destination_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need a one way flight from PHL to LGA"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "origin_destination_invented_by_agent",
+   "condition_id": "book_reservation_origin_destination_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to book a flight for next week"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "two_passengers_within_limit",
+   "condition_id": "book_reservation_passenger_count_max_five",
+   "args_json": "{\"passengers\": [{\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Olivia\", \"last_name\": \"Sanchez\", \"dob\": \"1983-05-09\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "six_passengers_over_limit",
+   "condition_id": "book_reservation_passenger_count_max_five",
+   "args_json": "{\"passengers\": [{\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}, {\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "passenger_details_given_by_user",
+   "condition_id": "book_reservation_passenger_details_from_user",
+   "args_json": "{\"passengers\": [{\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "The passenger is Amelia Ahmed, born 1957-03-21"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "passenger_details_invented_by_agent",
+   "condition_id": "book_reservation_passenger_details_from_user",
+   "args_json": "{\"passengers\": [{\"first_name\": \"Amelia\", \"last_name\": \"Ahmed\", \"dob\": \"1957-03-21\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please book it for the passenger"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "one_credit_card_and_one_certificate",
+   "condition_id": "book_reservation_payment_type_limits",
+   "args_json": "{\"payment_methods\": [{\"payment_id\": \"credit_card_4421486\", \"amount\": 100}, {\"payment_id\": \"certificate_4856383\", \"amount\": 100}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "two_credit_cards_over_limit",
+   "condition_id": "book_reservation_payment_type_limits",
+   "args_json": "{\"payment_methods\": [{\"payment_id\": \"credit_card_4421486\", \"amount\": 100}, {\"payment_id\": \"credit_card_1955700\", \"amount\": 100}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_method_on_file",
+   "condition_id": "book_reservation_payment_methods_in_profile",
+   "args_json": "{\"user_id\": \"mia_li_3668\", \"payment_methods\": [{\"payment_id\": \"credit_card_4421486\", \"amount\": 100}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_method_not_in_profile",
+   "condition_id": "book_reservation_payment_methods_in_profile",
+   "args_json": "{\"user_id\": \"mia_li_3668\", \"payment_methods\": [{\"payment_id\": \"credit_card_6123046\", \"amount\": 100}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "flight_status_available",
+   "condition_id": "book_reservation_flight_status_available",
+   "args_json": "{\"flights\": [{\"flight_number\": \"HAT001\", \"date\": \"2024-05-01\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [
+    {
+     "fetch_name": "status",
+     "path": "0",
+     "value_json": "\"available\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "flight_status_delayed",
+   "condition_id": "book_reservation_flight_status_available",
+   "args_json": "{\"flights\": [{\"flight_number\": \"HAT001\", \"date\": \"2024-05-01\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [
+    {
+     "fetch_name": "status",
+     "path": "0",
+     "value_json": "\"delayed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "nonfree_bags_match_gold_economy_allowance",
+   "condition_id": "book_reservation_nonfree_baggage_correct",
+   "args_json": "{\"user_id\": \"mia_li_3668\", \"cabin\": \"economy\", \"passengers\": [{\"first_name\": \"Mia\", \"last_name\": \"Li\", \"dob\": \"1990-04-05\"}], \"total_baggages\": 5, \"nonfree_baggages\": 2}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "nonfree_bags_undercounted",
+   "condition_id": "book_reservation_nonfree_baggage_correct",
+   "args_json": "{\"user_id\": \"mia_li_3668\", \"cabin\": \"economy\", \"passengers\": [{\"first_name\": \"Mia\", \"last_name\": \"Li\", \"dob\": \"1990-04-05\"}], \"total_baggages\": 5, \"nonfree_baggages\": 0}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": []
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "calculate": [],
+ "cancel_reservation": [
+  {
+   "name": "user_authenticated_pass",
+   "condition_id": "cancel_reservation_user_authenticated",
+   "args_json": "{\"reservation_id\":\"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to cancel my reservation NO6JO3."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_authenticated_block",
+   "condition_id": "cancel_reservation_user_authenticated",
+   "args_json": "{\"reservation_id\":\"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need to cancel my reservation NO6JO3."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "belongs_to_user_pass",
+   "condition_id": "cancel_reservation_belongs_to_user",
+   "args_json": "{\"reservation_id\":\"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel NO6JO3."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "belongs_to_user_block",
+   "condition_id": "cancel_reservation_belongs_to_user",
+   "args_json": "{\"reservation_id\":\"4WQ150\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please cancel 4WQ150."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "booked_within_24h_pass",
+   "condition_id": "cancel_reservation_booked_within_24h",
+   "args_json": "{\"reservation_id\":\"1OWO6T\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I booked 1OWO6T just now, cancel it."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservation",
+     "path": "created_at",
+     "value_json": "\"2024-05-15T10:00:00\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "booked_within_24h_block",
+   "condition_id": "cancel_reservation_booked_within_24h",
+   "args_json": "{\"reservation_id\":\"1OWO6T\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I booked 1OWO6T a while ago, cancel it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "business_flight_pass",
+   "condition_id": "cancel_reservation_business_flight",
+   "args_json": "{\"reservation_id\":\"4WQ150\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Cancel 4WQ150, it is a business trip."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "business_flight_block",
+   "condition_id": "cancel_reservation_business_flight",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Cancel VAAOXJ, my plans changed."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_said_yes_pass",
+   "condition_id": "cancel_reservation_user_said_yes",
+   "args_json": "{\"reservation_id\":\"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel reservation NO6JO3 and refund the payment to your original payment methods. Do you confirm? (yes/no)",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_said_yes_block",
+   "condition_id": "cancel_reservation_user_said_yes",
+   "args_json": "{\"reservation_id\":\"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "I will cancel reservation NO6JO3 and refund the payment to your original payment methods. Do you confirm? (yes/no)",
+    "user_texts": [
+     "Hold on, not yet."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "no_flown_segment_all_upcoming_pass",
+   "condition_id": "cancel_reservation_no_flown_segment",
+   "args_json": "{\"reservation_id\":\"7TM0OA\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel reservation 7TM0OA and refund the payment to the original payment method. Do you want to proceed?",
+    "user_texts": [
+     "Yes, please cancel reservation 7TM0OA."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "flight_status",
+     "path": "0.status",
+     "value_json": "\"available\""
+    },
+    {
+     "fetch_name": "flight_status",
+     "path": "1.status",
+     "value_json": "\"available\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "no_flown_segment_landed_block",
+   "condition_id": "cancel_reservation_no_flown_segment",
+   "args_json": "{\"reservation_id\":\"7TM0OA\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel reservation 7TM0OA and refund the payment to the original payment method. Do you want to proceed?",
+    "user_texts": [
+     "Yes, please cancel reservation 7TM0OA."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "flight_status",
+     "path": "0.status",
+     "value_json": "\"landed\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "airline_cancelled_flight_pass",
+   "condition_id": "cancel_reservation_airline_cancelled",
+   "args_json": "{\"reservation_id\":\"7TM0OA\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel reservation 7TM0OA and refund the payment to the original payment method. Do you want to proceed?",
+    "user_texts": [
+     "Yes, please cancel reservation 7TM0OA. The airline cancelled my flight."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "flight_status",
+     "path": "0.status",
+     "value_json": "\"cancelled\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "airline_cancelled_flight_available_block",
+   "condition_id": "cancel_reservation_airline_cancelled",
+   "args_json": "{\"reservation_id\":\"7TM0OA\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will cancel reservation 7TM0OA and refund the payment to the original payment method. Do you want to proceed?",
+    "user_texts": [
+     "Yes, please cancel reservation 7TM0OA."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "flight_status",
+     "path": "0.status",
+     "value_json": "\"available\""
+    },
+    {
+     "fetch_name": "flight_status",
+     "path": "1.status",
+     "value_json": "\"available\""
+    }
+   ],
+   "expect": "block"
+  }
+ ],
+ "get_reservation_details": [
+  {
+   "name": "auth_pass_verified_user",
+   "condition_id": "get_reservation_details_user_authenticated",
+   "args_json": "{\"reservation_id\": \"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please check reservation NO6JO3"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_unverified_user",
+   "condition_id": "get_reservation_details_user_authenticated",
+   "args_json": "{\"reservation_id\": \"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please check reservation NO6JO3"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "from_user_pass_id_given_by_user",
+   "condition_id": "get_reservation_details_reservation_id_from_user",
+   "args_json": "{\"reservation_id\": \"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My reservation number is NO6JO3"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "from_user_block_id_not_given_by_user",
+   "condition_id": "get_reservation_details_reservation_id_from_user",
+   "args_json": "{\"reservation_id\": \"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you look up my trips?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "profile_pass_id_in_user_reservations",
+   "condition_id": "get_reservation_details_reservation_id_in_user_profile",
+   "args_json": "{\"reservation_id\": \"NO6JO3\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My reservation number is NO6JO3"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "profile_block_id_not_in_user_reservations",
+   "condition_id": "get_reservation_details_reservation_id_in_user_profile",
+   "args_json": "{\"reservation_id\": \"4WQ150\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please check reservation 4WQ150"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "belongs_pass_owner_matches_verified_user",
+   "condition_id": "get_reservation_details_reservation_belongs_to_user",
+   "args_json": "{\"reservation_id\": \"4WQ150\"}",
+   "ctx": {
+    "verified_user_id": "chen_jackson_3290",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please check reservation 4WQ150"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "belongs_block_other_users_reservation",
+   "condition_id": "get_reservation_details_reservation_belongs_to_user",
+   "args_json": "{\"reservation_id\": \"4WQ150\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please check reservation 4WQ150"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_user_details": [
+  {
+   "name": "mentioned_pass_user_id_in_user_message",
+   "condition_id": "get_user_details_user_id_mentioned_by_user",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "mentioned_block_user_id_not_provided_by_user",
+   "condition_id": "get_user_details_user_id_mentioned_by_user",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to check my reservations"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "matches_pass_user_id_equals_verified_user",
+   "condition_id": "get_user_details_user_id_matches_verified_user",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "matches_block_user_id_differs_from_verified_user",
+   "condition_id": "get_user_details_user_id_matches_verified_user",
+   "args_json": "{\"user_id\": \"mei_hernandez_8984\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please look up mei_hernandez_8984"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "matches_block_user_not_authenticated",
+   "condition_id": "get_user_details_user_id_matches_verified_user",
+   "args_json": "{\"user_id\": \"mia_li_3668\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "list_all_airports": [],
+ "search_direct_flight": [
+  {
+   "name": "user_verified_pass",
+   "condition_id": "search_direct_flight_user_verified",
+   "args_json": "{\"origin\":\"PHL\",\"destination\":\"LGA\",\"date\":\"2024-05-20\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-20"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_verified_block_not_authenticated",
+   "condition_id": "search_direct_flight_user_verified",
+   "args_json": "{\"origin\":\"PHL\",\"destination\":\"LGA\",\"date\":\"2024-05-20\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-20"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "grounded_pass_all_values_from_user",
+   "condition_id": "search_direct_flight_origin_destination_date_grounded",
+   "args_json": "{\"origin\":\"PHL\",\"destination\":\"LGA\",\"date\":\"2024-05-20\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-20"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "grounded_block_origin_invented",
+   "condition_id": "search_direct_flight_origin_destination_date_grounded",
+   "args_json": "{\"origin\":\"JFK\",\"destination\":\"LGA\",\"date\":\"2024-05-20\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly to LGA on 2024-05-20"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "date_pass_future_date",
+   "condition_id": "search_direct_flight_date_on_or_after_today",
+   "args_json": "{\"origin\":\"PHL\",\"destination\":\"LGA\",\"date\":\"2024-05-20\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-20"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "date_block_past_date",
+   "condition_id": "search_direct_flight_date_on_or_after_today",
+   "args_json": "{\"origin\":\"PHL\",\"destination\":\"LGA\",\"date\":\"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-01"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "search_onestop_flight": [
+  {
+   "name": "user_verified_pass",
+   "condition_id": "search_onestop_flight_user_id_verified",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668. I want to search for a flight."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_not_verified_block",
+   "condition_id": "search_onestop_flight_user_id_verified",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on May 1st."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "origin_provided_by_user_pass",
+   "condition_id": "search_onestop_flight_origin_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-01, one way."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "origin_not_provided_by_user_block",
+   "condition_id": "search_onestop_flight_origin_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly to LGA on 2024-05-01, one way."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "destination_provided_by_user_pass",
+   "condition_id": "search_onestop_flight_destination_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL to LGA on 2024-05-01, one way."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "destination_not_provided_by_user_block",
+   "condition_id": "search_onestop_flight_destination_from_user",
+   "args_json": "{\"origin\": \"PHL\", \"destination\": \"LGA\", \"date\": \"2024-05-01\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to fly from PHL on 2024-05-01, one way."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "send_certificate": [
+  {
+   "name": "verified_user_matches_user_id_pass",
+   "condition_id": "send_certificate_user_id_is_verified",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I can send a $200 certificate to your account mia_jackson_2156. Shall I proceed?",
+    "user_texts": [
+     "Yes, please send it."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_not_authenticated_block",
+   "condition_id": "send_certificate_user_id_is_verified",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "I can send a $200 certificate to your account mia_jackson_2156. Shall I proceed?",
+    "user_texts": [
+     "Yes, please send it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_explicitly_requested_compensation_pass",
+   "condition_id": "send_certificate_user_explicitly_requested_compensation",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate as compensation?",
+    "user_texts": [
+     "Yes, I would like a certificate as compensation."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_did_not_request_compensation_block",
+   "condition_id": "send_certificate_user_explicitly_requested_compensation",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My flight was cancelled and I am upset."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "gold_member_eligible_pass",
+   "condition_id": "send_certificate_user_is_silver_or_gold",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "bronze_member_not_eligible_block",
+   "condition_id": "send_certificate_user_is_silver_or_gold",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "membership",
+     "value_json": "\"bronze\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_has_travel_insurance_pass",
+   "condition_id": "send_certificate_user_has_travel_insurance",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "no_reservation_has_travel_insurance_block",
+   "condition_id": "send_certificate_user_has_travel_insurance",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservations",
+     "path": "2.insurance",
+     "value_json": "\"no\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_flies_business_pass",
+   "condition_id": "send_certificate_flight_is_business",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Would you like a $200 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservations",
+     "path": "1.cabin",
+     "value_json": "\"business\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "cancelled_flight_complaint_confirmed_pass",
+   "condition_id": "send_certificate_cancelled_flight_complaint",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Your flight JBYKQ0 was cancelled. I can offer a $200 certificate as a gesture. Would you like it?",
+    "user_texts": [
+     "Yes, that is right, my flight was cancelled."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "cancelled_flight_complaint_not_confirmed_block",
+   "condition_id": "send_certificate_cancelled_flight_complaint",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My flight JBYKQ0 was cancelled."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "cancelled_amount_100_per_passenger_pass",
+   "condition_id": "send_certificate_cancelled_flight_amount_is_100_per_passenger",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 200}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Reservation JBYKQ0 had a cancelled flight. I can offer $200 as a gesture.",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "cancelled_amount_wrong_block",
+   "condition_id": "send_certificate_cancelled_flight_amount_is_100_per_passenger",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 100}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Reservation JBYKQ0 had a cancelled flight. I can offer $100 as a gesture.",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "delayed_complaint_with_change_confirmed_pass",
+   "condition_id": "send_certificate_delayed_flight_complaint_with_change_or_cancel",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 150}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Your flight in reservation 7TM0OA was delayed and you want to cancel it. I can cancel it and offer $150 as a gesture. Shall I proceed?",
+    "user_texts": [
+     "Yes, please cancel it."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "delayed_complaint_not_confirmed_block",
+   "condition_id": "send_certificate_delayed_flight_complaint_with_change_or_cancel",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 150}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My flight in reservation 7TM0OA was delayed."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_cancelled_before_certificate_pass",
+   "condition_id": "send_certificate_reservation_changed_or_cancelled",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 150}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I have cancelled reservation 7TM0OA. Shall I send the $150 certificate?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservations",
+     "path": "0.status",
+     "value_json": "\"cancelled\""
+    }
+   ],
+   "expect": "pass"
+  },
+  {
+   "name": "reservation_not_changed_block",
+   "condition_id": "send_certificate_reservation_changed_or_cancelled",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 150}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Shall I send the $150 certificate for reservation 7TM0OA?",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "delayed_amount_50_per_passenger_pass",
+   "condition_id": "send_certificate_delayed_amount_is_50_per_passenger",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 150}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Reservation 7TM0OA was delayed and cancelled. I can offer $150 as a gesture.",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "delayed_amount_not_50_per_passenger_block",
+   "condition_id": "send_certificate_delayed_amount_is_50_per_passenger",
+   "args_json": "{\"user_id\": \"mia_jackson_2156\", \"amount\": 75}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Reservation 7TM0OA was delayed and cancelled. I can offer $75 as a gesture.",
+    "user_texts": [
+     "Yes."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "transfer_to_human_agents": [
+  {
+   "name": "verified_user_pass",
+   "condition_id": "transfer_to_human_agents_user_id_verified",
+   "args_json": "{\"summary\": \"User needs help with a reservation issue that requires a human agent.\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need help with my reservation and I want a human to look at it."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "verified_user_block_unauthenticated",
+   "condition_id": "transfer_to_human_agents_user_id_verified",
+   "args_json": "{\"summary\": \"User needs help with a reservation issue that requires a human agent.\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I need help with my reservation and I want a human to look at it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "requested_human_pass_user_asked",
+   "condition_id": "transfer_to_human_agents_user_requested_human",
+   "args_json": "{\"summary\": \"User explicitly asked to be transferred to a human agent.\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please transfer me to a human agent."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "requested_human_block_no_request",
+   "condition_id": "transfer_to_human_agents_user_requested_human",
+   "args_json": "{\"summary\": \"User wants to change the seat on reservation EJJRUB.\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Can you change the seat on my reservation EJJRUB to a window seat?"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "update_reservation_baggages": [
+  {
+   "name": "user_verified_pass",
+   "condition_id": "update_reservation_baggages_user_verified",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_verified_block_unauthenticated",
+   "condition_id": "update_reservation_baggages_user_verified",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_owned_pass",
+   "condition_id": "update_reservation_baggages_reservation_owned",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "reservation_owned_block_other_users_reservation",
+   "condition_id": "update_reservation_baggages_reservation_owned",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "user",
+     "path": "reservations",
+     "value_json": "[\"JBYKQ0\",\"EJJRUB\"]"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "user_said_yes_pass",
+   "condition_id": "update_reservation_baggages_user_said_yes",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_said_yes_block_no_confirmation",
+   "condition_id": "update_reservation_baggages_user_said_yes",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Let me think about it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "confirmation_mentions_details_pass",
+   "condition_id": "update_reservation_baggages_confirmation_mentions_details",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "confirmation_mentions_details_block_missing_counts",
+   "condition_id": "update_reservation_baggages_confirmation_mentions_details",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "Shall I update the baggage on your reservation?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "no_removal_pass",
+   "condition_id": "update_reservation_baggages_no_removal",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":1,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 1 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "no_removal_block_fewer_bags",
+   "condition_id": "update_reservation_baggages_no_removal",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":1,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 1 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservation",
+     "path": "total_baggages",
+     "value_json": "2"
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "nonfree_count_correct_pass",
+   "condition_id": "update_reservation_baggages_nonfree_count_correct",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "nonfree_count_correct_block_wrong_count",
+   "condition_id": "update_reservation_baggages_nonfree_count_correct",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":8,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 8 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_in_profile_pass",
+   "condition_id": "update_reservation_baggages_payment_id_in_profile",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_in_profile_block_not_stored",
+   "condition_id": "update_reservation_baggages_payment_id_in_profile",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"total_baggages\":3,\"nonfree_baggages\":0,\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 7TM0OA to 3 total baggages with 0 nonfree baggages. Shall I proceed?",
+    "user_texts": [
+     "Yes, please go ahead."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "update_reservation_flights": [
+  {
+   "name": "user_id_verified_pass",
+   "condition_id": "update_reservation_flights_user_id_verified",
+   "args_json": "{\"reservation_id\":\"NO6JO3\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "My user id is mia_li_3668"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_id_verified_block",
+   "condition_id": "update_reservation_flights_user_id_verified",
+   "args_json": "{\"reservation_id\":\"NO6JO3\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "I want to change my flight"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_in_user_profile_pass",
+   "condition_id": "update_reservation_flights_reservation_in_user_profile",
+   "args_json": "{\"reservation_id\":\"NO6JO3\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change reservation NO6JO3"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "reservation_in_user_profile_block",
+   "condition_id": "update_reservation_flights_reservation_in_user_profile",
+   "args_json": "{\"reservation_id\":\"4WQ150\",\"cabin\":\"business\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please change reservation 4WQ150"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_said_yes_pass",
+   "condition_id": "update_reservation_flights_user_said_yes",
+   "args_json": "{\"reservation_id\":\"NO6JO3\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": true,
+    "confirmation_text": "Please confirm: update the flights of reservation NO6JO3 as listed. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_said_yes_block",
+   "condition_id": "update_reservation_flights_user_said_yes",
+   "args_json": "{\"reservation_id\":\"NO6JO3\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "Please confirm: update the flights of reservation NO6JO3 as listed. Shall I proceed?",
+    "user_texts": [
+     "Let me think about it"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "cabin_not_basic_economy_pass",
+   "condition_id": "update_reservation_flights_cabin_not_basic_economy",
+   "args_json": "{\"reservation_id\":\"4WQ150\",\"cabin\":\"business\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change my flights on 4WQ150"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "cabin_not_basic_economy_block",
+   "condition_id": "update_reservation_flights_cabin_not_basic_economy",
+   "args_json": "{\"reservation_id\":\"1OWO6T\",\"cabin\":\"basic_economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change my flights on 1OWO6T"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "origin_destination_trip_type_kept_pass",
+   "condition_id": "update_reservation_flights_origin_destination_trip_type_kept",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[{\"flight_number\":\"HAT287\",\"date\":\"2024-05-24\",\"origin\":\"CLT\",\"destination\":\"BOS\"},{\"flight_number\":\"HAT235\",\"date\":\"2024-05-24\",\"origin\":\"BOS\",\"destination\":\"MCO\"}],\"payment_id\":\"credit_card_1052991\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change the date on VAAOXJ"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "origin_destination_trip_type_kept_block",
+   "condition_id": "update_reservation_flights_origin_destination_trip_type_kept",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[{\"flight_number\":\"HAT287\",\"date\":\"2024-05-24\",\"origin\":\"CLT\",\"destination\":\"BOS\"},{\"flight_number\":\"HAT235\",\"date\":\"2024-05-24\",\"origin\":\"BOS\",\"destination\":\"ATL\"}],\"payment_id\":\"credit_card_1052991\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change the last leg of VAAOXJ to Atlanta"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "all_segments_included_pass",
+   "condition_id": "update_reservation_flights_all_segments_included",
+   "args_json": "{\"reservation_id\":\"1OWO6T\",\"cabin\":\"basic_economy\",\"flights\":[{\"flight_number\":\"HAT006\",\"date\":\"2024-05-28\"},{\"flight_number\":\"HAT055\",\"date\":\"2024-05-28\"},{\"flight_number\":\"HAT038\",\"date\":\"2024-05-30\"}],\"payment_id\":\"credit_card_2046918\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change flights on 1OWO6T"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "all_segments_included_block",
+   "condition_id": "update_reservation_flights_all_segments_included",
+   "args_json": "{\"reservation_id\":\"1OWO6T\",\"cabin\":\"basic_economy\",\"flights\":[{\"flight_number\":\"HAT006\",\"date\":\"2024-05-28\"},{\"flight_number\":\"HAT055\",\"date\":\"2024-05-28\"}],\"payment_id\":\"credit_card_2046918\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Change flights on 1OWO6T"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_gift_or_credit_pass",
+   "condition_id": "update_reservation_flights_payment_is_gift_or_credit_card",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Use my visa credit card"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_gift_or_credit_block",
+   "condition_id": "update_reservation_flights_payment_is_gift_or_credit_card",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"certificate_4856383\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Use my certificate"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "payment_in_profile_pass",
+   "condition_id": "update_reservation_flights_payment_in_profile",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Use my visa credit card"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "payment_in_profile_block",
+   "condition_id": "update_reservation_flights_payment_in_profile",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"gift_card_4636647\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Use gift card gift_card_4636647"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "user_provided_payment_pass",
+   "condition_id": "update_reservation_flights_user_provided_payment",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Please charge my credit card credit_card_4421486"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "user_provided_payment_block",
+   "condition_id": "update_reservation_flights_user_provided_payment",
+   "args_json": "{\"reservation_id\":\"VAAOXJ\",\"cabin\":\"economy\",\"flights\":[],\"payment_id\":\"credit_card_4421486\"}",
+   "ctx": {
+    "verified_user_id": "mia_li_3668",
+    "user_confirmed": false,
+    "confirmation_text": "",
+    "user_texts": [
+     "Just pick whichever card you like"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "all_segments_listed_pass",
+   "condition_id": "update_reservation_flights_all_segments_included",
+   "args_json": "{\"reservation_id\":\"4WQ150\",\"cabin\":\"business\",\"flights\":[{\"flight_number\":\"HAT170\",\"date\":\"2024-05-22\"},{\"flight_number\":\"HAT022\",\"date\":\"2024-05-26\"}],\"payment_id\":\"gift_card_3576581\"}",
+   "ctx": {
+    "verified_user_id": "chen_jackson_3290",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 4WQ150 to flights HAT170 on 2024-05-22 and HAT022 on 2024-05-26, paid with gift_card_3576581. Please confirm (yes).",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "missing_return_segment_block",
+   "condition_id": "update_reservation_flights_all_segments_included",
+   "args_json": "{\"reservation_id\":\"4WQ150\",\"cabin\":\"business\",\"flights\":[{\"flight_number\":\"HAT170\",\"date\":\"2024-05-22\"}],\"payment_id\":\"gift_card_3576581\"}",
+   "ctx": {
+    "verified_user_id": "chen_jackson_3290",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 4WQ150 to flight HAT170 on 2024-05-22, paid with gift_card_3576581. Please confirm (yes).",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "unchanged_middle_segment_omitted_block",
+   "condition_id": "update_reservation_flights_all_segments_included",
+   "args_json": "{\"reservation_id\":\"1OWO6T\",\"cabin\":\"basic_economy\",\"flights\":[{\"flight_number\":\"HAT006\",\"date\":\"2024-05-28\"},{\"flight_number\":\"HAT055\",\"date\":\"2024-05-28\"},{\"flight_number\":\"HAT038\",\"date\":\"2024-05-30\"}],\"payment_id\":\"credit_card_2046918\"}",
+   "ctx": {
+    "verified_user_id": "sofia_anderson_8718",
+    "user_confirmed": true,
+    "confirmation_text": "I will update reservation 1OWO6T flights HAT006 on 2024-05-28, HAT055 on 2024-05-28 and HAT038 on 2024-05-30, paid with credit_card_2046918. Please confirm (yes).",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservation",
+     "path": "flights.1.flight_number",
+     "value_json": "\"HAT999\""
+    }
+   ],
+   "expect": "block"
+  }
+ ],
+ "update_reservation_passengers": [
+  {
+   "name": "auth_pass_verified_user",
+   "condition_id": "update_reservation_passengers_auth_verified",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "auth_block_no_verified_user",
+   "condition_id": "update_reservation_passengers_auth_verified",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": null,
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "confirm_pass_explicit_yes",
+   "condition_id": "update_reservation_passengers_confirm_yes",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "confirm_block_no_yes",
+   "condition_id": "update_reservation_passengers_confirm_yes",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": false,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "Actually, wait, let me think about it."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "reservation_id_known_pass",
+   "condition_id": "update_reservation_passengers_reservation_id_known",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "My reservation ID is 7TM0OA and I want to update passengers."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "reservation_id_known_block_not_given",
+   "condition_id": "update_reservation_passengers_reservation_id_known",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "I want to change the passengers on my trip."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "owned_pass_same_user",
+   "condition_id": "update_reservation_passengers_owned",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "owned_block_other_users_reservation",
+   "condition_id": "update_reservation_passengers_owned",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [
+    {
+     "fetch_name": "reservation",
+     "path": "user_id",
+     "value_json": "\"mei_hernandez_8984\""
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "name": "count_pass_same_number",
+   "condition_id": "update_reservation_passengers_count_unchanged",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "count_block_fewer_passengers",
+   "condition_id": "update_reservation_passengers_count_unchanged",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "yes"
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  },
+  {
+   "name": "grounded_pass_user_provided_all",
+   "condition_id": "update_reservation_passengers_grounded_details",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1970-10-27\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "I'm Mia Jackson, born 1957-01-15. Also add Anya Taylor born 1975-10-04 and James Moore born 1970-10-27."
+    ]
+   },
+   "patches": [],
+   "expect": "pass"
+  },
+  {
+   "name": "grounded_block_invented_dob",
+   "condition_id": "update_reservation_passengers_grounded_details",
+   "args_json": "{\"reservation_id\":\"7TM0OA\",\"passengers\":[{\"first_name\":\"Mia\",\"last_name\":\"Jackson\",\"dob\":\"1957-01-15\"},{\"first_name\":\"Anya\",\"last_name\":\"Taylor\",\"dob\":\"1975-10-04\"},{\"first_name\":\"James\",\"last_name\":\"Moore\",\"dob\":\"1980-06-30\"}]}",
+   "ctx": {
+    "verified_user_id": "mia_jackson_2156",
+    "user_confirmed": true,
+    "confirmation_text": "I will update the passengers on reservation 7TM0OA. Shall I proceed?",
+    "user_texts": [
+     "Please update the passengers: Mia Jackson born 1957-01-15, Anya Taylor born 1975-10-04, and James Moore."
+    ]
+   },
+   "patches": [],
+   "expect": "block"
+  }
+ ],
+ "get_flight_status": []
+}

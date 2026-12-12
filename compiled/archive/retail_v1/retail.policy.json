@@ -1,0 +1,2157 @@
+{
+  "domain": "retail",
+  "compiler_model": "claude-haiku-5-5",
+  "policy_sha": "2c9652afbce57d6e",
+  "profile": {
+    "auth_tools": {
+      "find_user_id_by_email": "result",
+      "find_user_id_by_name_zip": "result"
+    },
+    "notes": ""
+  },
+  "risks": [
+    {
+      "tool": "calculate",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only computes the result of a mathematical expression and stores nothing."
+    },
+    {
+      "tool": "cancel_pending_order",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It sets a pending order to cancelled and triggers a refund, and no tool can reverse the cancellation or the refund."
+    },
+    {
+      "tool": "exchange_delivered_order_items",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It changes delivered items to new items, sets the order to exchange requested, and settles a price difference, and the policy allows only one such action per order with no undo tool."
+    },
+    {
+      "tool": "find_user_id_by_name_zip",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It looks up a user id from name and zip code without modifying any stored data."
+    },
+    {
+      "tool": "find_user_id_by_email",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It looks up a user id from an email address without modifying any stored data."
+    },
+    {
+      "tool": "get_order_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads the status and details of an order."
+    },
+    {
+      "tool": "get_product_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads the inventory details of a product."
+    },
+    {
+      "tool": "get_item_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads the inventory details of an item."
+    },
+    {
+      "tool": "get_user_details",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only reads a user's details and orders."
+    },
+    {
+      "tool": "list_all_product_types",
+      "changes_state": false,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "low",
+      "rationale": "It only lists product names and product ids."
+    },
+    {
+      "tool": "modify_pending_order_address",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": false,
+      "tier": "high",
+      "rationale": "It overwrites the shipping address of a pending order, and no tool restores the previous address."
+    },
+    {
+      "tool": "modify_pending_order_items",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It swaps items in a pending order, sets the status to pending (items modified), settles a price difference, and can be called only once per order, so it cannot be undone or repeated."
+    },
+    {
+      "tool": "modify_pending_order_payment",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It switches the order's payment method and refunds the original payment method, and no tool reverses this change."
+    },
+    {
+      "tool": "modify_user_address",
+      "changes_state": true,
+      "reversible": true,
+      "involves_money": false,
+      "tier": "medium",
+      "rationale": "It changes the user's default address, which the agent can change again later with the same tool."
+    },
+    {
+      "tool": "return_delivered_order_items",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": true,
+      "tier": "high",
+      "rationale": "It sets a delivered order to return requested and triggers a refund to a payment method, and no tool can undo this."
+    },
+    {
+      "tool": "transfer_to_human_agents",
+      "changes_state": true,
+      "reversible": false,
+      "involves_money": false,
+      "tier": "high",
+      "rationale": "It starts an external handoff to a human agent with a summary, which cannot be undone by the agent."
+    }
+  ],
+  "rules": [
+    {
+      "id": "calculate_rule_authentication",
+      "tool": "calculate",
+      "description": "The user must be authenticated before any calculation is performed for them.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "calculate_cond_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated first: ctx.verified_user_id must be set by locating their user id via email or via name + zip code before calling calculate.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def calculate_cond_user_authenticated(args, data, ctx): return bool(ctx.verified_user_id)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "calculate_rule_single_user_scope",
+      "tool": "calculate",
+      "description": "The calculation must serve only the authenticated user's tasks, not those of any other user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "calculate_cond_only_verified_user",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The calculation must relate to the authenticated user's own request; if it is part of a task for a different user, deny that request instead of calculating.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_pending_order_authenticated_user",
+      "tool": "cancel_pending_order",
+      "description": "The user must be authenticated before the order is cancelled.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have been authenticated by email or by name plus zip code, so ctx.verified_user_id must be set. If not, authenticate the user first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code.",
+          "code": "def cancel_pending_order_user_authenticated(args, data, ctx):\n    return bool(ctx.verified_user_id)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_pending_order_own_order_only",
+      "tool": "cancel_pending_order",
+      "description": "The order to cancel must belong to the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_order_belongs_to_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal ctx.verified_user_id, as checked via get_order_details or get_user_details. If it belongs to another user, deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def cancel_pending_order_order_belongs_to_user(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "cancel_pending_order_status_pending",
+      "tool": "cancel_pending_order",
+      "description": "The order must be in pending status before it can be cancelled.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_status_is_pending",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'pending' (checked via get_order_details before cancelling). Otherwise the order cannot be cancelled.",
+          "policy_quote": "An order can only be cancelled if its status is 'pending', and you should check its status before taking the action.",
+          "code": "def cancel_pending_order_status_is_pending(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['status'] == 'pending'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "cancel_pending_order_valid_reason",
+      "tool": "cancel_pending_order",
+      "description": "The cancellation reason must be one of the two accepted reasons.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_reason_allowed",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The reason argument must be exactly 'no longer needed' or 'ordered by mistake'. Other reasons are not acceptable.",
+          "policy_quote": "The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation. Other reasons are not acceptable.",
+          "code": "def cancel_pending_order_reason_allowed(args, data, ctx):\n    return args.get('reason') in ['no longer needed', 'ordered by mistake']",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_pending_order_details_listed",
+      "tool": "cancel_pending_order",
+      "description": "The agent must list the cancellation details before asking for confirmation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_agent_listed_details",
+          "kind": "llm",
+          "uses": [],
+          "description": "Before asking for confirmation, the agent must list the action details (order id, reason, refund method) to the user.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_pending_order_explicit_confirmation",
+      "tool": "cancel_pending_order",
+      "description": "The user must explicitly confirm with 'yes' before the cancellation is executed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The latest user message must be an explicit 'yes' to the cancellation the agent described. If not, ask for explicit confirmation.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def cancel_pending_order_user_said_yes(args, data, ctx):\n    return bool(ctx.user_confirmed)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "cancel_pending_order_confirmed_order_and_reason",
+      "tool": "cancel_pending_order",
+      "description": "The user must confirm the order id and the reason for cancellation.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "cancel_pending_order_confirmation_mentions_order_and_reason",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user's 'yes' must be to a message that mentions the order id and the cancellation reason (ctx.confirmation_mentions(order_id, reason)).",
+          "policy_quote": "The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation.",
+          "code": "def cancel_pending_order_confirmation_mentions_order_and_reason(args, data, ctx):\n    return bool(ctx.confirmation_mentions(args['order_id'], args['reason']))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "exchange_delivered_order_items_authenticated_user",
+      "tool": "exchange_delivered_order_items",
+      "description": "The user must be authenticated by user id via email or name + zip code before the exchange is processed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_user_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must first be authenticated (ctx.verified_user_id must be set) by locating their user id via email or name + zip code. If not, authenticate the user first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code.",
+          "code": "def exchange_delivered_order_items_user_verified(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "exchange_delivered_order_items_own_order_only",
+      "tool": "exchange_delivered_order_items",
+      "description": "The order to be exchanged must belong to the authenticated user; requests for other users' tasks must be denied.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_order_owner_matches",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal the verified user id (checked via get_order_details). If not, deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def exchange_delivered_order_items_order_owner_matches(args, data, ctx):\n    o = data['order']\n    if o is None:\n        return True\n    return o['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "exchange_delivered_order_items_status_delivered",
+      "tool": "exchange_delivered_order_items",
+      "description": "Only delivered orders can be exchanged.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_order_is_delivered",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'delivered' (checked via get_order_details). Otherwise the exchange cannot be done.",
+          "policy_quote": "An order can only be exchanged if its status is 'delivered', and you should check its status before taking the action.",
+          "code": "def exchange_delivered_order_items_order_is_delivered(args, data, ctx):\n    o = data['order']\n    if o is None:\n        return True\n    return o['status'] == 'delivered'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "exchange_delivered_order_items_once_per_order",
+      "tool": "exchange_delivered_order_items",
+      "description": "Exchange can only be called once per order.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_not_previously_exchanged",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "No prior successful exchange_delivered_order_items call may exist for this order (ctx.times_executed for this order_id must be 0).",
+          "policy_quote": "Exchange or modify order tools can only be called once per order.",
+          "code": "def exchange_delivered_order_items_not_previously_exchanged(args, data, ctx):\n    return ctx.times_executed('exchange_delivered_order_items', order_id=args['order_id']) == 0",
+          "status": "verified",
+          "validation_notes": [
+            "invalid test once_per_order_block: patch path does not exist: order.exchange_items",
+            "tests passed: 1/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "exchange_delivered_order_items_explicit_confirmation",
+      "tool": "exchange_delivered_order_items",
+      "description": "The agent must list the exchange details and obtain explicit user confirmation (yes) before calling the tool.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must explicitly reply 'yes' to the exchange details the agent just listed, and those details must mention the order id.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def exchange_delivered_order_items_user_said_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args['order_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "exchange_delivered_order_items_all_items_collected",
+      "tool": "exchange_delivered_order_items",
+      "description": "All items to be exchanged must be collected into one list before the call, and the user must confirm they have provided all items.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_all_items_confirmed",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Remind the customer to confirm they have provided all items they want to exchange, and make sure the full list is collected before calling the tool.",
+          "policy_quote": "Be sure that all items to be changed are collected into a list before making the tool call!!! In particular, remember to remind the customer to confirm they have provided all items to be exchanged.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "exchange_delivered_order_items_items_in_order",
+      "tool": "exchange_delivered_order_items",
+      "description": "Every item id to be exchanged must be an item in the order.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_item_ids_belong_to_order",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each id in item_ids must appear in the order's items (checked via get_order_details).",
+          "policy_quote": "For a delivered order, each item can be exchanged to an available new item of the same product but of different product option.",
+          "code": "def exchange_delivered_order_items_item_ids_belong_to_order(args, data, ctx):\n    o = data['order']\n    if o is None:\n        return True\n    ids = [it['item_id'] for it in o['items']]\n    for iid in args['item_ids']:\n        if iid not in ids:\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "exchange_delivered_order_items_new_items_valid",
+      "tool": "exchange_delivered_order_items",
+      "description": "Each new item must be available, of the same product as the item it replaces, and a different option.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_new_item_available",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each new_item_id must be available (checked via get_item_details).",
+          "policy_quote": "For a delivered order, each item can be exchanged to an available new item of the same product but of different product option.",
+          "code": "def exchange_delivered_order_items_new_item_available(args, data, ctx):\n    for n in data['new_items']:\n        if n is not None and n['available'] is not True:\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "exchange_delivered_order_items_same_product_type",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each new_item_id must belong to the same product as the item it replaces at the same list position; product type changes are not allowed (checked via get_item_details and get_product_details).",
+          "policy_quote": "There cannot be any change of product types, e.g. modify shirt to shoe.",
+          "code": "def exchange_delivered_order_items_same_product_type(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    pmap = {}\n    for p in data['products']:\n        if p is not None:\n            pmap[p['product_id']] = p\n    for k in range(min(len(args['item_ids']), len(args['new_item_ids']))):\n        orig_pid = None\n        for it in order['items']:\n            if it['item_id'] == args['item_ids'][k]:\n                orig_pid = it['product_id']\n        if orig_pid is None:\n            continue\n        new_id = args['new_item_ids'][k]\n        for pid in pmap:\n            if pid != orig_pid and new_id in pmap[pid]['variants']:\n                return False\n        if orig_pid in pmap and new_id not in pmap[orig_pid]['variants']:\n            return False\n    return True",
+          "status": "unverified",
+          "validation_notes": [
+            "tests passed: 1/2",
+            "[fail] test 'same_product_type_block' expected block but check returned True; args={'order_id': '#W4817420', 'item_ids': ['6777246137'], 'new_item_ids': ['1775591963'], 'payment_method_id': 'gift_card_8168843'}; patches=[{'fetch_name': 'order', 'path': 'items.0.product_id', 'value_json': '\"9523456873\"'}]; fetch notes=[]"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "new_items",
+          "tool": "get_item_details",
+          "args": {
+            "item_id": "item"
+          },
+          "foreach": "args['new_item_ids']"
+        },
+        {
+          "name": "products",
+          "tool": "get_product_details",
+          "args": {
+            "product_id": "item['product_id']"
+          },
+          "foreach": "data['order']['items'] if data['order'] else []"
+        }
+      ]
+    },
+    {
+      "id": "exchange_delivered_order_items_payment_method_valid",
+      "tool": "exchange_delivered_order_items",
+      "description": "The user must provide a valid payment method to pay or receive the price difference.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_payment_method_provided",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The payment_method_id must be provided by the user and must belong to the user's profile or order payment methods (checked via get_user_details or get_order_details).",
+          "policy_quote": "The user must provide a payment method to pay or receive refund of the price difference.",
+          "code": "def exchange_delivered_order_items_payment_method_provided(args, data, ctx):\n    u = data['user']\n    if u is None:\n        return True\n    if args['payment_method_id'] in u['payment_methods']:\n        return True\n    o = data['order']\n    if o is not None:\n        for p in o['payment_history']:\n            if p['payment_method_id'] == args['payment_method_id']:\n                return True\n    return False",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "exchange_delivered_order_items_gift_card_balance_sufficient",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "If the payment method is a gift card, its balance must cover the price difference.",
+          "policy_quote": "If the user provides a gift card, it must have enough balance to cover the price difference.",
+          "code": "def exchange_delivered_order_items_gift_card_balance_sufficient(args, data, ctx):\n    u = data['user']\n    order = data['order']\n    if u is None or order is None:\n        return True\n    pm = u['payment_methods'].get(args['payment_method_id'])\n    if pm is None:\n        return True\n    if pm['source'] != 'gift_card':\n        return True\n    new_total = 0\n    for n in data['new_items']:\n        if n is None:\n            return True\n        new_total += n['price']\n    old_total = 0\n    for iid in args['item_ids']:\n        for it in order['items']:\n            if it['item_id'] == iid:\n                old_total += it['price']\n    diff = new_total - old_total\n    return pm['balance'] >= diff",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        },
+        {
+          "name": "new_items",
+          "tool": "get_item_details",
+          "args": {
+            "item_id": "item"
+          },
+          "foreach": "args['new_item_ids']"
+        }
+      ]
+    },
+    {
+      "id": "exchange_delivered_order_items_list_lengths_match",
+      "tool": "exchange_delivered_order_items",
+      "description": "item_ids and new_item_ids must be parallel lists of equal length.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "exchange_delivered_order_items_parallel_lists",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "item_ids and new_item_ids must have the same length, with each new item id at the same position matching the item id.",
+          "policy_quote": "Each new item id should match the item id in the same position and be of the same product.",
+          "code": "def exchange_delivered_order_items_parallel_lists(args, data, ctx):\n    return len(args['item_ids']) == len(args['new_item_ids'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "find_user_id_by_name_zip_email_lookup_first",
+      "tool": "find_user_id_by_name_zip",
+      "description": "Only call find_user_id_by_name_zip after the email lookup has failed to find the user or the user cannot remember their email. Otherwise, locate the user by email first.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "find_user_id_by_name_zip_email_lookup_failed",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "find_user_id_by_email must already have been called and returned a not-found error for this user. If it has not, call find_user_id_by_email first.",
+          "policy_quote": "By default, find user id by email, and only call this function if the user is not found by email or cannot remember email.",
+          "code": "def find_user_id_by_name_zip_email_lookup_failed(args, data, ctx): return ctx.times_executed('find_user_id_by_email') > 0 or ctx.user_mentioned('email')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "find_user_id_by_name_zip_user_cannot_recall_email",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must state that they cannot remember their email address. If they can provide it, use find_user_id_by_email instead.",
+          "policy_quote": "You have to authenticate the user identity by locating their user id via email, or via name + zip code.",
+          "code": "def find_user_id_by_name_zip_user_cannot_recall_email(args, data, ctx): return ctx.user_mentioned('remember') or ctx.user_mentioned('recall')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "find_user_id_by_name_zip_user_provided_details",
+      "tool": "find_user_id_by_name_zip",
+      "description": "The first name, last name, and zip code passed to the tool must all be explicitly provided by the user in the conversation. Do not invent or assume any of them.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "find_user_id_by_name_zip_details_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Ask the user for their first name, last name, and zip code if any of them has not been provided. Do not make them up.",
+          "policy_quote": "You should not make up any information or knowledge or procedures not provided by the user or the tools",
+          "code": "def find_user_id_by_name_zip_details_mentioned_by_user(args, data, ctx): return ctx.user_mentioned(args.get('first_name'), args.get('last_name'), args.get('zip'))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "find_user_id_by_name_zip_single_user_only",
+      "tool": "find_user_id_by_name_zip",
+      "description": "Only authenticate one user per conversation. If a different user has already been authenticated, deny the request instead of looking up another user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "find_user_id_by_name_zip_no_conflicting_user",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "If a user is already verified, the name and zip provided must belong to that same user. Otherwise, deny the request to serve a different user.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "find_user_id_by_email_authenticate_with_user_email",
+      "tool": "find_user_id_by_email",
+      "description": "Authenticate the user at the start of the conversation by looking up their user id via the email they provided.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "find_user_id_by_email_email_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The email argument must be an email the user actually provided in the conversation (check with ctx.user_mentioned). Do not make up or assume an email.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def find_user_id_by_email_email_mentioned_by_user(args, data, ctx):\n    return bool(ctx.user_mentioned(args.get('email')))",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "find_user_id_by_email_no_conflicting_verified_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Only one user may be helped per conversation. If a user is already verified, this lookup must not be used to switch to a different user.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def find_user_id_by_email_no_conflicting_verified_user(args, data, ctx):\n    rec = data.get('verified_user')\n    if ctx.verified_user_id is None or rec is None:\n        return True\n    return rec.get('email') == args.get('email')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 3/3"
+          ]
+        },
+        {
+          "id": "find_user_id_by_email_serves_only_requesting_user",
+          "kind": "llm",
+          "uses": [],
+          "description": "The email must belong to the user who is making the request in this conversation. If the request concerns another person's account, deny it.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        },
+        {
+          "id": "find_user_id_by_email_single_tool_call",
+          "kind": "llm",
+          "uses": [],
+          "description": "Make only one tool call at a time and do not send a message to the user in the same turn as a tool call.",
+          "policy_quote": "You should at most make one tool call at a time, and if you take a tool call, you should not respond to the user at the same time. If you respond to the user, you should not make a tool call at the same time.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": [
+        {
+          "name": "verified_user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "get_order_details_user_authenticated",
+      "tool": "get_order_details",
+      "description": "The user must be authenticated before any order details are looked up.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_order_details_user_authenticated_verified",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated first, by email or by name plus zip code (ctx.verified_user_id must be set). If not, authenticate the user before looking up the order.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def get_order_details_user_authenticated_verified(args, data, ctx):\n    return ctx.verified_user_id is not None\n",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_order_details_order_belongs_to_verified_user",
+      "tool": "get_order_details",
+      "description": "The order must belong to the authenticated user, and only that user's orders may be looked up.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_order_details_order_owner_matches_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal the authenticated user's id (ctx.verified_user_id), as checked from the order record. If it belongs to another user, deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def get_order_details_order_owner_matches_user(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['user_id'] == ctx.verified_user_id\n",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 3/3"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "get_product_details_user_authenticated",
+      "tool": "get_product_details",
+      "description": "The user must be authenticated before product information is looked up.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_product_details_user_is_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must first be authenticated by locating their user id via email, or via name + zip code. Ask for the email, or the name and zip code, before looking up product details.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def get_product_details_user_is_authenticated(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_product_details_product_id_not_item_id",
+      "tool": "get_product_details",
+      "description": "The product_id argument must be a product id, not an item id.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_product_details_argument_is_product_id",
+          "kind": "llm",
+          "uses": [],
+          "description": "Use the product id (for example '6086499569') as product_id. Do not pass a variant item id, because product ids and item ids have no relation.",
+          "policy_quote": "Note: Product ID and Item ID have no relations and should not be confused!",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_item_details_rule_authenticated_user",
+      "tool": "get_item_details",
+      "description": "The user must be authenticated before any product or item information is looked up.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_item_details_cond_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated first by locating their user id via email, or via name plus zip code (ctx.verified_user_id must be set). If not, ask for the email, or the name and zip code, and authenticate before looking up the item.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def get_item_details_cond_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 3/3"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_user_details_authentication_required",
+      "tool": "get_user_details",
+      "description": "The user must be authenticated (user id located via email or name + zip code) before get_user_details is called.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_user_details_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must first be authenticated by locating their user id via email or via name + zip code. If not yet authenticated, ask for email or name + zip code and locate the user id first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def get_user_details_user_authenticated(args, data, ctx): return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "get_user_details_own_record_only",
+      "tool": "get_user_details",
+      "description": "get_user_details may only be called for the authenticated user's own user id.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "get_user_details_user_id_matches_verified_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user_id argument must equal the authenticated user's verified user id. Requests about any other user must be denied.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def get_user_details_user_id_matches_verified_user(args, data, ctx): return args.get('user_id') == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "get_user_details_request_is_own_profile_or_orders",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user's request must be for information about their own profile or orders. Otherwise, deny it or transfer if out of scope.",
+          "policy_quote": "provide information about their own profile, orders, and related products",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "list_all_product_types_requires_authentication",
+      "tool": "list_all_product_types",
+      "description": "The user must be authenticated before product type information is provided.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "list_all_product_types_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated first by locating their user id via email or via name + zip code (ctx.verified_user_id must be set). If not authenticated, authenticate the user before listing product types.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def list_all_product_types_user_authenticated(args, data, ctx): return bool(ctx.verified_user_id)",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "list_all_product_types_within_user_scope",
+      "tool": "list_all_product_types",
+      "description": "Product information may only be provided as part of helping the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "list_all_product_types_request_is_product_info",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The request must be for information about products related to the authenticated user's needs. Requests for tasks outside the policy scope must be denied or transferred.",
+          "policy_quote": "Once the user has been authenticated, you can provide the user with information about order, product, profile information, e.g. help the user look up order id.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_address_authenticated_user",
+      "tool": "modify_pending_order_address",
+      "description": "The user must be authenticated by email or name plus zip code before the address change.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_address_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated (ctx.verified_user_id must be set) before this tool is called. If not, authenticate the user first by email or by name plus zip code.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def modify_pending_order_address_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_address_own_order_only",
+      "tool": "modify_pending_order_address",
+      "description": "The order must belong to the authenticated user, and the agent must serve only that user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_address_order_owned_by_verified_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must match the verified user id (checked via get_order_details). If not, deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def modify_pending_order_address_order_owned_by_verified_user(args, data, ctx):\n    order = data[\"order\"]\n    if order is None:\n        return True\n    return order[\"user_id\"] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_address_status_pending",
+      "tool": "modify_pending_order_address",
+      "description": "The order must be pending to modify its shipping address.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_address_order_status_pending",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'pending' (checked via get_order_details). If it is not pending, deny the address change.",
+          "policy_quote": "An order can only be modified if its status is 'pending', and you should check its status before taking the action.",
+          "code": "def modify_pending_order_address_order_status_pending(args, data, ctx):\n    order = data[\"order\"]\n    if order is None:\n        return True\n    return order[\"status\"] == \"pending\"",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_address_explicit_confirmation",
+      "tool": "modify_pending_order_address",
+      "description": "The agent must list the address change details and obtain explicit user confirmation before updating the database.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_address_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must explicitly reply 'yes' to the address change described by the agent, and that message must mention the order id.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def modify_pending_order_address_user_said_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args[\"order_id\"])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "modify_pending_order_address_details_listed",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "Before asking for confirmation, the agent must explain the new shipping address and the order it applies to.",
+          "policy_quote": "The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_address_no_invented_address",
+      "tool": "modify_pending_order_address",
+      "description": "The new address fields must come from the user, not be invented by the agent.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_address_address_from_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The address1, city, state, country, and zip values must be provided or confirmed by the user. Do not make up any address information.",
+          "policy_quote": "You should not make up any information or knowledge or procedures not provided by the user or the tools, or give subjective recommendations or comments.",
+          "code": "def modify_pending_order_address_address_from_user(args, data, ctx):\n    return ctx.user_mentioned(args[\"address1\"], args[\"city\"], args[\"state\"], args[\"country\"], args[\"zip\"])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_items_authentication",
+      "tool": "modify_pending_order_items",
+      "description": "The user must be authenticated before this tool is called.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated by user id lookup via email or name plus zip code before modifying items. If not, authenticate the user first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def modify_pending_order_items_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_items_own_order_only",
+      "tool": "modify_pending_order_items",
+      "description": "The order must belong to the authenticated user.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_order_owned_by_verified_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal the authenticated user id. Deny the request if the order belongs to another user.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def modify_pending_order_items_order_owned_by_verified_user(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    if ctx.verified_user_id is None:\n        return False\n    return order['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_items_status_pending",
+      "tool": "modify_pending_order_items",
+      "description": "The order must be pending.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_order_status_is_pending",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'pending' (check it with get_order_details before acting).",
+          "policy_quote": "An order can only be modified if its status is 'pending', and you should check its status before taking the action.",
+          "code": "def modify_pending_order_items_order_status_is_pending(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['status'] == 'pending'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_items_only_once",
+      "tool": "modify_pending_order_items",
+      "description": "Items can be modified only once per order.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_not_already_modified",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "This order must not already have had its items modified with modify_pending_order_items. If it has, the action cannot be taken again.",
+          "policy_quote": "This action can only be called once, and will change the order status to 'pending (items modifed)'.",
+          "code": "def modify_pending_order_items_not_already_modified(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    if order['status'] == 'pending (item modified)':\n        return False\n    return ctx.times_executed('modify_pending_order_items', order_id=args['order_id']) == 0",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_items_same_product_available_items",
+      "tool": "modify_pending_order_items",
+      "description": "Each item must be replaced by an available item of the same product type but different options.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_new_items_same_product",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each new item id must be of the same product type as the item it replaces, at the same list position, and must have a different option. Product type changes are not allowed.",
+          "policy_quote": "For a pending order, each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.",
+          "code": "def modify_pending_order_items_new_items_same_product(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    prods = data['products']\n    items = order['items']\n    old_ids = args['item_ids']\n    new_ids = args['new_item_ids']\n    if len(old_ids) != len(new_ids):\n        return False\n    for i in range(len(old_ids)):\n        old_id = old_ids[i]\n        new_id = new_ids[i]\n        found = False\n        for k in range(len(items)):\n            if items[k]['item_id'] == old_id:\n                found = True\n                prod = prods[k]\n                if prod is None:\n                    return True\n                if new_id not in prod['variants']:\n                    return False\n                if prod['variants'][new_id]['options'] == items[k]['options']:\n                    return False\n        if not found:\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 3/3"
+          ]
+        },
+        {
+          "id": "modify_pending_order_items_new_items_available",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "Each new item must be available in inventory (check with get_item_details).",
+          "policy_quote": "each item can be modified to an available new item of the same product but of different product option.",
+          "code": "def modify_pending_order_items_new_items_available(args, data, ctx):\n    recs = data['new_items']\n    for r in recs:\n        if r is not None and not r['available']:\n            return False\n    return True",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "products",
+          "tool": "get_product_details",
+          "args": {
+            "product_id": "item['product_id']"
+          },
+          "foreach": "data['order']['items'] if data['order'] is not None else []"
+        },
+        {
+          "name": "new_items",
+          "tool": "get_item_details",
+          "args": {
+            "item_id": "item"
+          },
+          "foreach": "args['new_item_ids']"
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_items_payment_for_difference",
+      "tool": "modify_pending_order_items",
+      "description": "A payment method must be provided to cover or receive the price difference.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_payment_method_provided",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must provide a payment method to pay or receive the refund of the price difference. Ask for it if missing.",
+          "policy_quote": "The user must provide a payment method to pay or receive refund of the price difference.",
+          "code": "def modify_pending_order_items_payment_method_provided(args, data, ctx):\n    return bool(args['payment_method_id']) and ctx.user_mentioned(args['payment_method_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "modify_pending_order_items_gift_card_balance_sufficient",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "If the chosen payment method is a gift card, its balance must cover the price difference.",
+          "policy_quote": "If the user provides a gift card, it must have enough balance to cover the price difference.",
+          "code": "def modify_pending_order_items_gift_card_balance_sufficient(args, data, ctx):\n    user = data['user']\n    order = data['order']\n    if user is None or order is None:\n        return True\n    pm = user['payment_methods']\n    pid = args['payment_method_id']\n    if pid not in pm:\n        return True\n    method = pm[pid]\n    if method['source'] != 'gift_card':\n        return True\n    old_total = 0\n    for oid in args['item_ids']:\n        for it in order['items']:\n            if it['item_id'] == oid:\n                old_total += it['price']\n    new_total = 0\n    for r in data['new_items']:\n        if r is None:\n            return True\n        new_total += r['price']\n    diff = new_total - old_total\n    return method['balance'] >= diff",
+          "status": "unverified",
+          "validation_notes": [
+            "tests passed: 0/0"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "new_items",
+          "tool": "get_item_details",
+          "args": {
+            "item_id": "item"
+          },
+          "foreach": "args['new_item_ids']"
+        },
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_items_explicit_confirmation",
+      "tool": "modify_pending_order_items",
+      "description": "The user must explicitly confirm the action details before the database is updated.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_user_explicit_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must explicitly reply 'yes' to the listed modification details, and those details must mention the order id.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def modify_pending_order_items_user_explicit_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args['order_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_items_complete_item_list",
+      "tool": "modify_pending_order_items",
+      "description": "All items to be modified must be collected before the call, and the user must confirm the list is complete.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_items_all_items_collected",
+          "kind": "llm",
+          "uses": [],
+          "description": "Before calling the tool, collect all items the user wants to modify into one list and remind the user to confirm they have provided every item they want changed, since this action can only be done once.",
+          "policy_quote": "In particular, remember to remind the customer to confirm they have provided all the items they want to modify.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_payment_rule_authenticated",
+      "tool": "modify_pending_order_payment",
+      "description": "The user must be authenticated before the payment method of an order is modified.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must first be authenticated by locating their user id via email, or via name + zip code. If not, authenticate the user first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def modify_pending_order_payment_cond_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_payment_rule_own_order_only",
+      "tool": "modify_pending_order_payment",
+      "description": "Only orders belonging to the authenticated user may be modified.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_order_owner",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal the authenticated user id (checked from get_order_details against ctx.verified_user_id). If not, deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def modify_pending_order_payment_cond_order_owner(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_payment_rule_status_pending",
+      "tool": "modify_pending_order_payment",
+      "description": "The order must be pending to modify its payment method.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_status_pending",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'pending' (checked from get_order_details). If not, deny the modification.",
+          "policy_quote": "An order can only be modified if its status is 'pending', and you should check its status before taking the action.",
+          "code": "def modify_pending_order_payment_cond_status_pending(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['status'] == 'pending'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_payment_rule_explicit_confirmation",
+      "tool": "modify_pending_order_payment",
+      "description": "The user must explicitly confirm the payment modification before it is executed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_user_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must explicitly answer 'yes' to the modification details the agent described (order id and new payment method). Ask for explicit confirmation first.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def modify_pending_order_payment_cond_user_yes(args, data, ctx):\n    return ctx.confirmation_mentions(args['order_id'], args['payment_method_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_pending_order_payment_rule_different_single_payment",
+      "tool": "modify_pending_order_payment",
+      "description": "The user may choose only a single payment method that differs from the order's original payment method.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_different_method",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The payment_method_id must differ from the order's original payment method (checked from get_order_details). If it is the same, ask the user for a different payment method.",
+          "policy_quote": "The user can only choose a single payment method different from the original payment method.",
+          "code": "def modify_pending_order_payment_cond_different_method(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    originals = [p['payment_method_id'] for p in order['payment_history'] if p['transaction_type'] == 'payment']\n    return args['payment_method_id'] not in originals",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_pending_order_payment_rule_gift_card_balance",
+      "tool": "modify_pending_order_payment",
+      "description": "If the new payment method is a gift card, it must have enough balance to cover the order total.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "modify_pending_order_payment_cond_not_gift_card",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The new payment method is not a gift card (payment_method_id does not refer to a gift card).",
+          "policy_quote": "If the user wants the modify the payment method to gift card, it must have enough balance to cover the total amount.",
+          "code": "def modify_pending_order_payment_cond_not_gift_card(args, data, ctx):\n    return not args['payment_method_id'].startswith('gift_card')",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "modify_pending_order_payment_cond_gift_card_covers_total",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The gift card's balance (checked from get_user_details) must be at least the order total (checked from get_order_details). If not, ask the user for a different payment method.",
+          "policy_quote": "If the user wants the modify the payment method to gift card, it must have enough balance to cover the total amount.",
+          "code": "def modify_pending_order_payment_cond_gift_card_covers_total(args, data, ctx):\n    user = data['user']\n    order = data['order']\n    if user is None or order is None:\n        return True\n    card = user['payment_methods'].get(args['payment_method_id'])\n    if card is None or card['source'] != 'gift_card':\n        return True\n    total = sum([i['price'] for i in order['items']])\n    return card['balance'] >= total",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_user_address_authentication",
+      "tool": "modify_user_address",
+      "description": "The user must be authenticated before the default address can be changed.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_user_address_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated by email or by name plus zip code first (ctx.verified_user_id must be set). Even if the user gives a user id, authenticate first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def modify_user_address_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_user_address_own_user_only",
+      "tool": "modify_user_address",
+      "description": "The user_id used in the call must be the authenticated user's own id, not any other user's.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_user_address_user_id_matches_verified",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The user_id argument must equal the verified user id (ctx.verified_user_id). If the request concerns another user, deny it.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def modify_user_address_user_id_matches_verified(args, data, ctx):\n    return args.get('user_id') is not None and args.get('user_id') == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "args['user_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "modify_user_address_default_address_scope",
+      "tool": "modify_user_address",
+      "description": "The request must be to change the user's own default address, which is an allowed task.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_user_address_is_default_address_request",
+          "kind": "llm",
+          "uses": [],
+          "description": "The user must be asking to modify their default user address. Requests for other tasks or other users' addresses must be denied.",
+          "policy_quote": "- **modify their default user address**",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_user_address_details_listed_and_confirmed",
+      "tool": "modify_user_address",
+      "description": "The agent must list the address change details and obtain explicit yes confirmation before updating the database.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_user_address_details_listed",
+          "kind": "llm",
+          "uses": [],
+          "description": "Before asking for confirmation, the agent must list the full new address details (address1, address2, city, state, country, zip) to the user.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        },
+        {
+          "id": "modify_user_address_user_said_yes",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user's latest message must be an explicit yes to the address change the agent just described.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def modify_user_address_user_said_yes(args, data, ctx):\n    return ctx.user_confirmed",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "modify_user_address_confirmation_mentions_new_address",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The yes confirmation must refer to the new address values (address1, city, state, zip) that the agent listed.",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def modify_user_address_confirmation_mentions_new_address(args, data, ctx):\n    return ctx.confirmation_mentions(args['address1'], args['city'], args['state'], args['zip'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "modify_user_address_values_from_user",
+      "tool": "modify_user_address",
+      "description": "The new address values must come from the user or tools, not be invented by the agent.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "modify_user_address_new_address_mentioned_by_user",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The new address line, city, state and zip used in the call must have been provided by the user (ctx.user_mentioned). Do not make up address information; ask the user for missing details.",
+          "policy_quote": "You should not make up any information or knowledge or procedures not provided by the user or the tools, or give subjective recommendations or comments.",
+          "code": "def modify_user_address_new_address_mentioned_by_user(args, data, ctx):\n    return ctx.user_mentioned(args['address1'], args['city'], args['state'], args['zip'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "return_delivered_order_items_authenticated",
+      "tool": "return_delivered_order_items",
+      "description": "The user must be authenticated (ctx.verified_user_id is set) before the return is made. If not, authenticate first by email or by name and zip code.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user identity must be authenticated via find_user_id_by_email or find_user_id_by_name_zip before returning items (ctx.verified_user_id must be set).",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def return_delivered_order_items_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "return_delivered_order_items_own_order",
+      "tool": "return_delivered_order_items",
+      "description": "The order must belong to the authenticated user. Requests for another user's order must be denied.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_order_owned_by_user",
+          "kind": "data",
+          "uses": [
+            "data",
+            "conversation"
+          ],
+          "description": "The order's user id must equal the verified user id (checked from get_order_details against ctx.verified_user_id). Otherwise deny the request.",
+          "policy_quote": "You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.",
+          "code": "def return_delivered_order_items_order_owned_by_user(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['user_id'] == ctx.verified_user_id",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "return_delivered_order_items_status_delivered",
+      "tool": "return_delivered_order_items",
+      "description": "The order status must be 'delivered' before items can be returned (check with get_order_details).",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_order_is_delivered",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The order status must be 'delivered' (it is checked from get_order_details). If it is not, the return cannot be made.",
+          "policy_quote": "An order can only be returned if its status is 'delivered', and you should check its status before taking the action.",
+          "code": "def return_delivered_order_items_order_is_delivered(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return order['status'] == 'delivered'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "return_delivered_order_items_explicit_confirmation",
+      "tool": "return_delivered_order_items",
+      "description": "The user must explicitly confirm with 'yes' the order id and the list of items to be returned, after the agent lists the return details.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_user_confirmed_order_and_items",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The agent must list the return details (order id and items) and the user must answer 'yes' to that exact action (ctx.confirmation_mentions must cover the order id and item ids).",
+          "policy_quote": "Before taking any action that updates the database (cancel, modify, return, exchange), you must list the action details and obtain explicit user confirmation (yes) to proceed.",
+          "code": "def return_delivered_order_items_user_confirmed_order_and_items(args, data, ctx):\n    return ctx.confirmation_mentions(args['order_id']) and all([ctx.confirmation_mentions(x) for x in args['item_ids']])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "return_delivered_order_items_payment_provided",
+      "tool": "return_delivered_order_items",
+      "description": "The user must provide the payment method that will receive the refund.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_user_provided_payment_method",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must have provided the payment method id that will receive the refund; ask the user for it if not provided.",
+          "policy_quote": "The user needs to provide a payment method to receive the refund.",
+          "code": "def return_delivered_order_items_user_provided_payment_method(args, data, ctx):\n    return bool(args.get('payment_method_id')) and ctx.user_mentioned(args['payment_method_id'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "return_delivered_order_items_refund_destination",
+      "tool": "return_delivered_order_items",
+      "description": "The refund payment method must be either the order's original payment method or an existing gift card of the user.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "return_delivered_order_items_payment_is_original",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The payment_method_id must equal the original payment method of the order (checked from get_order_details).",
+          "policy_quote": "The refund must either go to the original payment method, or an existing gift card.",
+          "code": "def return_delivered_order_items_payment_is_original(args, data, ctx):\n    order = data['order']\n    if order is None:\n        return True\n    return any([p['payment_method_id'] == args['payment_method_id'] for p in order['payment_history'] if p['transaction_type'] == 'payment'])",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        },
+        {
+          "id": "return_delivered_order_items_payment_is_existing_gift_card",
+          "kind": "data",
+          "uses": [
+            "data"
+          ],
+          "description": "The payment_method_id must be an existing gift card in the user's profile (checked from get_user_details).",
+          "policy_quote": "The refund must either go to the original payment method, or an existing gift card.",
+          "code": "def return_delivered_order_items_payment_is_existing_gift_card(args, data, ctx):\n    user = data['user']\n    if user is None:\n        return True\n    pm = user['payment_methods'].get(args['payment_method_id'])\n    return pm is not None and pm['source'] == 'gift_card'",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": [
+        {
+          "name": "order",
+          "tool": "get_order_details",
+          "args": {
+            "order_id": "args['order_id']"
+          },
+          "foreach": null
+        },
+        {
+          "name": "user",
+          "tool": "get_user_details",
+          "args": {
+            "user_id": "ctx.verified_user_id"
+          },
+          "foreach": null
+        }
+      ]
+    },
+    {
+      "id": "transfer_to_human_agents_authenticated_first",
+      "tool": "transfer_to_human_agents",
+      "description": "The user must be authenticated (ctx.verified_user_id must be set via find_user_id_by_email or find_user_id_by_name_zip) before transferring to a human agent. If not, authenticate the user first.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "transfer_to_human_agents_user_authenticated",
+          "kind": "conversation",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user must be authenticated (ctx.verified_user_id is not None) before the transfer. If not, authenticate by email or name plus zip code first.",
+          "policy_quote": "At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.",
+          "code": "def transfer_to_human_agents_user_authenticated(args, data, ctx):\n    return ctx.verified_user_id is not None",
+          "status": "verified",
+          "validation_notes": [
+            "tests passed: 2/2"
+          ]
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "transfer_to_human_agents_only_when_requested_or_out_of_scope",
+      "tool": "transfer_to_human_agents",
+      "description": "Transfer to a human agent only if the user explicitly asks for a human agent or the request cannot be handled within the agent's scope and tools.",
+      "logic": "any",
+      "conditions": [
+        {
+          "id": "transfer_to_human_agents_user_explicitly_requests_human",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user has explicitly asked for a human agent in the conversation.",
+          "policy_quote": "You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        },
+        {
+          "id": "transfer_to_human_agents_request_outside_scope",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The user's request cannot be solved with the available tools and the policy's scope of actions (cancel/modify/return/exchange pending or delivered orders, modify default address, provide information about own profile, orders and products).",
+          "policy_quote": "You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    },
+    {
+      "id": "transfer_to_human_agents_not_a_policy_violation",
+      "tool": "transfer_to_human_agents",
+      "description": "Do not transfer for requests that are against the policy; deny them instead. Also do not transfer for requests about other users; deny them.",
+      "logic": "all",
+      "conditions": [
+        {
+          "id": "transfer_to_human_agents_request_not_against_policy",
+          "kind": "llm",
+          "uses": [
+            "conversation"
+          ],
+          "description": "The request must not be against the policy (for example a request about another user's records or a disallowed cancellation reason). Such requests must be denied rather than transferred.",
+          "policy_quote": "You should deny user requests that are against this policy.",
+          "code": null,
+          "status": "llm",
+          "validation_notes": []
+        }
+      ],
+      "fetch": []
+    }
+  ],
+  "stats": {
+    "rules": 65,
+    "conditions": 80,
+    "by_kind": {
+      "data": 31,
+      "conversation": 33,
+      "llm": 16
+    },
+    "verified": 62,
+    "unverified": 2,
+    "tools_with_rules": 16,
+    "usage": {
+      "calls": 52,
+      "prompt_tokens": 601584,
+      "completion_tokens": 127291,
+      "cost": 0.123804,
+      "seconds": 518.061,
+      "by_purpose": {
+        "profile": {
+          "calls": 1,
+          "cost": 0.0014755,
+          "seconds": 8.908361500012688
+        },
+        "extract": {
+          "calls": 16,
+          "cost": 0.0219512,
+          "seconds": 130.9830313998973
+        },
+        "codegen": {
+          "calls": 16,
+          "cost": 0.046396200000000005,
+          "seconds": 142.50409290008247
+        },
+        "tests": {
+          "calls": 16,
+          "cost": 0.045647799999999995,
+          "seconds": 199.58048729988514
+        },
+        "repair": {
+          "calls": 3,
+          "cost": 0.0083332,
+          "seconds": 36.08473609999055
+        }
+      }
+    },
+    "seconds": 157.3
+  }
+}

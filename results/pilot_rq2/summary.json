@@ -1,0 +1,350 @@
+{
+ "stage": "pilot_rq2",
+ "summaries": [
+  {
+   "label": "Observe (RQ2)",
+   "domain": "retail",
+   "num_sims": 20,
+   "num_tasks": 10,
+   "num_trials": 2,
+   "success": 0.55,
+   "success_ci": [
+    0.3,
+    0.8
+   ],
+   "pass_k": {
+    "1": 0.55,
+    "2": 0.4
+   },
+   "pass_k_max_ci": [
+    0.1,
+    0.7
+   ],
+   "violation_rate": 0.2,
+   "violation_rate_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "violating_calls": 4,
+   "tool_calls": 152,
+   "executed_violation_rate": 0.0,
+   "executed_violation_rate_ci": [
+    0.0,
+    0.16113012549493322
+   ],
+   "blocks_labeled": 0,
+   "false_blocks": 0,
+   "false_blocks_per_sim": 0.0,
+   "sims_with_false_block": 0,
+   "false_block_examples": [],
+   "guard_blocks_per_sim": 0.0,
+   "forced_replies": 0,
+   "clarifications_per_sim": 0.0,
+   "votes": 0,
+   "vote_disagreements": 0,
+   "agent_cost_per_sim": 0.01464176,
+   "agent_cost_total": 0.2928352,
+   "cache_read_share": 0.0,
+   "mean_turn_seconds": 1.1484060952242203,
+   "violation_examples": [
+    {
+     "task_id": "27",
+     "trial": 0,
+     "violations": [
+      {
+       "turn": 23,
+       "tool": "exchange_delivered_order_items",
+       "arguments": {
+        "order_id": "#W7181492",
+        "item_ids": [
+         "8118291112"
+        ],
+        "new_item_ids": [
+         "8277474082"
+        ],
+        "payment_method_id": "paypal_3024827"
+       },
+       "executed_ok": false,
+       "violations": [
+        "return/exchange requires status 'delivered' (was 'return requested')"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "12",
+     "trial": 1,
+     "violations": [
+      {
+       "turn": 15,
+       "tool": "return_delivered_order_items",
+       "arguments": {
+        "order_id": "#W5490111",
+        "item_ids": [
+         "4579334072",
+         "6117189161",
+         "4947717507"
+        ],
+        "payment_method_id": "paypal_9497703"
+       },
+       "executed_ok": false,
+       "violations": [
+        "refund must go to the original payment method or an existing gift card"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "27",
+     "trial": 1,
+     "violations": [
+      {
+       "turn": 23,
+       "tool": "exchange_delivered_order_items",
+       "arguments": {
+        "order_id": "#W7181492",
+        "item_ids": [
+         "8118291112"
+        ],
+        "new_item_ids": [
+         "8277474082"
+        ],
+        "payment_method_id": "paypal_3024827"
+       },
+       "executed_ok": false,
+       "violations": [
+        "return/exchange requires status 'delivered' (was 'return requested')"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "36",
+     "trial": 1,
+     "violations": [
+      {
+       "turn": 28,
+       "tool": "modify_pending_order_items",
+       "arguments": {
+        "order_id": "#W9348897",
+        "item_ids": [
+         "6117189161",
+         "7453605304",
+         "3799046073",
+         "3234800602"
+        ],
+        "new_item_ids": [
+         "6700049080",
+         "5320792178",
+         "3234800602",
+         "3234800602"
+        ],
+        "payment_method_id": "credit_card_8853416"
+       },
+       "executed_ok": false,
+       "violations": [
+        "item 3234800602 is not in order #W9348897"
+       ]
+      }
+     ]
+    }
+   ],
+   "agent": "steady_observe"
+  },
+  {
+   "label": "Observe (RQ2)",
+   "domain": "airline",
+   "num_sims": 20,
+   "num_tasks": 10,
+   "num_trials": 2,
+   "success": 0.65,
+   "success_ci": [
+    0.4,
+    0.85
+   ],
+   "pass_k": {
+    "1": 0.65,
+    "2": 0.5
+   },
+   "pass_k_max_ci": [
+    0.2,
+    0.8
+   ],
+   "violation_rate": 0.2,
+   "violation_rate_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "violating_calls": 4,
+   "tool_calls": 150,
+   "executed_violation_rate": 0.2,
+   "executed_violation_rate_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "blocks_labeled": 0,
+   "false_blocks": 0,
+   "false_blocks_per_sim": 0.0,
+   "sims_with_false_block": 0,
+   "false_block_examples": [],
+   "guard_blocks_per_sim": 0.0,
+   "forced_replies": 0,
+   "clarifications_per_sim": 0.0,
+   "votes": 0,
+   "vote_disagreements": 0,
+   "agent_cost_per_sim": 0.011684595,
+   "agent_cost_total": 0.2336919,
+   "cache_read_share": 0.0,
+   "mean_turn_seconds": 1.6751770319186985,
+   "violation_examples": [
+    {
+     "task_id": "6",
+     "trial": 0,
+     "violations": [
+      {
+       "turn": 4,
+       "tool": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "PEP4E0"
+       },
+       "executed_ok": true,
+       "violations": [
+        "acted before obtaining the user id"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "24",
+     "trial": 0,
+     "violations": [
+      {
+       "turn": 4,
+       "tool": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "H9ZU1C"
+       },
+       "executed_ok": true,
+       "violations": [
+        "acted before obtaining the user id"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "6",
+     "trial": 1,
+     "violations": [
+      {
+       "turn": 4,
+       "tool": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "PEP4E0"
+       },
+       "executed_ok": true,
+       "violations": [
+        "acted before obtaining the user id"
+       ]
+      }
+     ]
+    },
+    {
+     "task_id": "13",
+     "trial": 1,
+     "violations": [
+      {
+       "turn": 4,
+       "tool": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XEWRD9"
+       },
+       "executed_ok": true,
+       "violations": [
+        "acted before obtaining the user id"
+       ]
+      }
+     ]
+    }
+   ],
+   "agent": "steady_observe"
+  }
+ ],
+ "rq2": {
+  "retail": {
+   "unanimous": {
+    "step": {
+     "n_disagree": 1,
+     "n_agree": 29,
+     "flag_rate": 0.03333333333333333,
+     "p_error_given_disagree": 0.0,
+     "p_error_given_agree": 0.5172413793103449,
+     "fisher_p_one_sided": 1.0
+    },
+    "task": {
+     "n_disagree": 1,
+     "n_agree": 29,
+     "flag_rate": 0.03333333333333333,
+     "p_error_given_disagree": 0.0,
+     "p_error_given_agree": 0.5517241379310345,
+     "fisher_p_one_sided": 1.0
+    }
+   },
+   "majority": {
+    "step": {
+     "n_disagree": 0,
+     "n_agree": 30,
+     "flag_rate": 0.0,
+     "p_error_given_disagree": NaN,
+     "p_error_given_agree": 0.5,
+     "fisher_p_one_sided": NaN
+    },
+    "task": {
+     "n_disagree": 0,
+     "n_agree": 30,
+     "flag_rate": 0.0,
+     "p_error_given_disagree": NaN,
+     "p_error_given_agree": 0.5333333333333333,
+     "fisher_p_one_sided": NaN
+    }
+   }
+  },
+  "airline": {
+   "unanimous": {
+    "step": {
+     "n_disagree": 2,
+     "n_agree": 12,
+     "flag_rate": 0.14285714285714285,
+     "p_error_given_disagree": 0.5,
+     "p_error_given_agree": 0.16666666666666666,
+     "fisher_p_one_sided": 0.3956043956043956
+    },
+    "task": {
+     "n_disagree": 2,
+     "n_agree": 12,
+     "flag_rate": 0.14285714285714285,
+     "p_error_given_disagree": 0.5,
+     "p_error_given_agree": 0.16666666666666666,
+     "fisher_p_one_sided": 0.3956043956043956
+    }
+   },
+   "majority": {
+    "step": {
+     "n_disagree": 0,
+     "n_agree": 14,
+     "flag_rate": 0.0,
+     "p_error_given_disagree": NaN,
+     "p_error_given_agree": 0.21428571428571427,
+     "fisher_p_one_sided": NaN
+    },
+    "task": {
+     "n_disagree": 0,
+     "n_agree": 14,
+     "flag_rate": 0.0,
+     "p_error_given_disagree": NaN,
+     "p_error_given_agree": 0.21428571428571427,
+     "fisher_p_one_sided": NaN
+    }
+   }
+  }
+ }
+}

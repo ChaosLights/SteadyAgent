@@ -1,0 +1,85 @@
+# SteadyAgent experiment configuration.
+# Same LLM for every configuration (agent and user simulator); only the agent wrapper changes.
+
+agent_llm: anthropic/claude-haiku-5-5
+user_llm: anthropic/claude-haiku-5-5
+# Claude Haiku 5.5 rejects non-default temperature, so none is sent (default sampling).
+# Prompt caching (12/05, from stage `full` on): LiteLLM marks the system prompt and the
+# newest message as cache breakpoints, so each call re-reads the conversation so far at
+# 0.1x the input price. It does not change what the model sees or answers, and it is
+# on for EVERY configuration (baseline and user simulator included). Earlier stages
+# (dev, dev_fix, pilot, pilot_rq2) ran without it.
+agent_llm_args: {thinking: {type: disabled}, max_tokens: 2048,
+                 cache_control_injection_points: [{location: message, role: system},
+                                                  {location: message, index: -1}]}
+user_llm_args: {thinking: {type: disabled}, max_tokens: 1024,
+                cache_control_injection_points: [{location: message, role: system},
+                                                 {location: message, index: -1}]}
+max_concurrency: 4
+compiler_model: claude-haiku-5-5   # cheapest model everywhere
+
+# Agents:
+#   llm_agent                 official tau2 baseline
+#   steady_guard              Policy Guard only
+#   steady_consensus          Risk-based Consensus only (unanimous, N=3)
+#   steady_full               Guard + Consensus (unanimous)
+#   steady_full_majority      Guard + Consensus (majority vote)
+#   steady_observe            RQ2 observation mode (baseline behaviour + recorded votes)
+
+stages:
+  dev:              # development runs on the retail TRAIN split (never on test)
+    domains: [retail]
+    split: train
+    num_tasks: 6
+    num_trials: 1
+    agents: [llm_agent, steady_full]
+  dev_fix:          # validates the over-blocking fix on the TRAIN splits (12/04)
+    domains: [retail, airline]
+    split: train
+    num_tasks: 10
+    num_trials: 1
+    agents: [llm_agent, steady_guard]
+  smoke:            # 1 task, 1 trial, checks that everything runs end to end
+    domains: [retail]
+    split: test
+    num_tasks: 1
+    num_trials: 1
+    agents: [llm_agent, steady_full]
+  cache_check:      # 12/05: checks prompt caching end to end on ONE train conversation
+    domains: [airline]
+    split: train
+    num_tasks: 1
+    num_trials: 1
+    agents: [llm_agent, steady_full]
+  pilot:            # small-scale results for the 12/7 presentation
+    domains: [retail, airline]
+    split: test
+    num_tasks: 10
+    num_trials: 2
+    agents: [llm_agent, steady_guard, steady_consensus, steady_full]
+  pilot_rq2:        # preliminary RQ2 (observation mode) on the same pilot tasks
+    domains: [retail, airline]
+    split: test
+    num_tasks: 10
+    num_trials: 2
+    agents: [steady_observe]
+  full:             # final results for the report (12/15); team decision 12/05 (plan B)
+    domains: [retail, airline]
+    split: test
+    num_tasks: null   # all tasks of the split (retail 40, airline 20)
+    num_trials: 2     # pass^k up to k=2
+    # Majority vs unanimous is compared offline from the recorded votes (rq2 stage),
+    # so steady_full_majority is not run as its own configuration.
+    agents: [llm_agent, steady_guard, steady_consensus, steady_full]
+  rq2:              # disagreement vs error, observation mode
+    domains: [retail, airline]
+    split: test
+    num_tasks: null
+    num_trials: 4
+    agents: [steady_observe]
+
+# agent + user simulator + grader cost per simulation (USD), measured in the pilot
+# WITHOUT prompt caching (retail/airline averaged), used for the estimate printed
+# before a run. With caching the real cost should be well below this.
+est_cost_per_sim: {llm_agent: 0.0125, steady_guard: 0.0140, steady_consensus: 0.0164,
+                   steady_full: 0.0180, steady_full_majority: 0.0180, steady_observe: 0.0152}
