@@ -227,7 +227,9 @@ and \taub{}'s natural-language assertion grader (whose default is an OpenAI mode
 prompt on Haiku for every configuration, so absolute scores may differ slightly from the official
 leaderboard). Thinking is disabled for the agent and user, and the model only accepts default
 sampling, which is also the source of diversity for consensus. Prompt caching is enabled for every
-configuration; it does not change outputs.
+configuration; it does not change outputs. No model is trained or fine-tuned: the only
+``optimization'' is the offline compile step and its automatic repair round, and all prompts and
+thresholds were fixed on the retail train split before the test runs.
 
 \textbf{Configurations.} \emph{Baseline} (the official agent), \emph{Guard only},
 \emph{Consensus only} and \emph{Full} (guard and unanimous consensus). For RQ2, an
@@ -325,7 +327,9 @@ $[3.5, 15.4]$).
 $\pm 12$ points on retail and $\pm 20$ points on airline. Airline is a few points lower with the
 guard; with 40 conversations we cannot tell whether this is real. The guard rarely blocks a correct
 call: 0.14--0.20 false blocks per conversation, down from about 2 on airline in our pilot before
-the grounding fix. No conversation hit the retry limit.
+the grounding fix. No conversation hit the retry limit. Consensus asks few extra questions: 0.01--0.05 clarifications
+per conversation (Full: 0.01 on retail, 0.03 on airline), all beyond the confirmations the policy
+already requires.
 
 \textbf{Cost and latency.} With prompt caching, about 95\% of the agent's input tokens are cache
 reads. A baseline conversation costs \$0.0025 on the agent side and the full system \$0.0032
@@ -377,6 +381,13 @@ keeping it separate from the compiler, logging every fix, and never correcting c
 Fixes triggered by airline observations mean the transfer is not fully blind; they are listed in
 the repository. Samples are small (40--80 conversations per cell, 8 disagreements for RQ2). We use a
 single model and two domains.
+
+\textbf{TA feedback.} In our proposal meeting the TA pointed us to the data-flow-control work of
+Summers et al.~\cite{summers2026dataflow}. We adopted its main finding: a blocked call returns the
+specific failed condition so the agent can recover, instead of stopping the conversation. This is
+why success stays within noise while violations drop to zero. We differ in how the checks are
+obtained: they are compiled from the policy text and validated automatically rather than written
+by hand.
 
 \section{Limitations and Future Work}
 
