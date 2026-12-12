@@ -1,0 +1,410 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\newcommand{\taub}{$\tau^2$-bench}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{SteadyAgent: Compiled Policy Checks and Risk-Based Consensus for Customer-Service LLM Agents}
+
+\author{Can Wu}
+\affiliation{\institution{Columbia University}\city{New York}\country{USA}}
+\author{Xinmian Sun}
+\affiliation{\institution{Columbia University}\city{New York}\country{USA}}
+\author{Kaizhuo Hu}
+\affiliation{\institution{Columbia University}\city{New York}\country{USA}}
+
+\renewcommand{\shortauthors}{Wu, Sun and Hu}
+
+\begin{abstract}
+Tool-using LLM agents in customer service can change real records: they cancel flights, refund
+orders and edit profiles. They fail in two ways. They break the business policy even though the
+policy is in their prompt, and they guess when a request is ambiguous. We present SteadyAgent, a
+wrapper around the official \taub{} agent that keeps the model and the prompt unchanged and adds
+two safeguards. An offline LLM \emph{policy compiler} turns the natural-language policy into small,
+automatically tested Python checks, and a runtime \emph{Policy Guard} runs them before every tool
+call. A \emph{risk-based consensus} step samples high-risk actions three times and asks the user
+when the samples disagree. With Claude Haiku 5.5 for every component, the compiled checks reach
+precision/recall 1.000/1.000 on retail and 0.954/1.000 on airline over about 500 labeled scenarios
+per domain, with no human edits to the rules. In full conversations the guard removes every policy
+violation we measure (airline: 25\% of conversations to 0\%; retail: 3.8\% to 0\%), task success
+stays within noise, and agent cost rises by 28\%. Disagreement among samples predicts errors on
+retail (62.5\% vs.\ 19.5\% step error, one-sided Fisher $p=0.012$) but is rare (3.9\% of steps), so
+consensus alone does not reduce violations.
+\end{abstract}
+
+\maketitle
+
+%--------------------------------------------------------------------------------------------
+\section{Introduction}
+
+LLM agents that call tools are moving from answering questions to acting on databases. In customer
+service, an agent that misreads a policy can refund a ticket that is not refundable or read another
+customer's booking to a stranger. Benchmarks such as $\tau$-bench~\cite{yao2024taubench} and
+\taub{}~\cite{barres2025tau2} show that even strong models break written rules and behave
+inconsistently across repeated trials.
+
+We see two different failure types. A \textbf{policy violation} is an action the policy forbids,
+for example cancelling a flight whose segments were already flown. \textbf{Decision uncertainty}
+is an allowed action that may not be what the user meant, for example ``cancel my pending order''
+when two orders are pending. The first needs a hard check; the second needs the agent to notice that
+it is unsure and ask.
+
+SteadyAgent addresses both without fine-tuning and without changing the agent's prompt:
+
+\begin{itemize}
+\item A \textbf{policy compiler} (offline, once per domain) turns the policy text, the tool
+schemas and sample database records into typed rules with executable checks. Every check is
+validated automatically; checks that fail validation are not enforced. No human edits the output.
+\item A \textbf{Policy Guard} (runtime) runs the checks before each tool call. A blocked call
+returns the failed condition to the agent, which can retry or explain.
+\item \textbf{Risk-based consensus} (runtime) samples high-risk actions $N=3$ times and executes
+only if the samples agree; otherwise the agent asks a clarifying question.
+\end{itemize}
+
+We study three research questions.
+\textbf{RQ1:} Can a policy be compiled automatically into correct checks?
+\textbf{RQ2:} Is an agent more likely to be wrong when its samples disagree?
+\textbf{RQ3:} Do the safeguards reduce violations without hurting task success or cost, and do
+they transfer from the development domain (retail) to a new one (airline)?
+
+Our code, compiled policies, results and demo are public at
+\url{https://github.com/ChaosLights/SteadyAgent}.
+
+%--------------------------------------------------------------------------------------------
+\section{Related Work}
+
+\textbf{Agent benchmarks.} $\tau$-bench~\cite{yao2024taubench} simulates a user with an LLM and
+grades an agent by the final database state; it introduced pass$^k$ to measure consistency across
+trials. \taub{}~\cite{barres2025tau2} extends it and provides the agent, user simulator and domains
+we build on. Tool-using agents typically follow the ReAct pattern of interleaving reasoning and
+actions~\cite{yao2023react}.
+
+\textbf{Guardrails.} NeMo Guardrails~\cite{rebedea2023nemo} lets developers program dialogue rails,
+and Llama Guard~\cite{inan2023llamaguard} classifies unsafe inputs and outputs with an LLM. These
+target content safety rather than business rules over database state. Summers et
+al.~\cite{summers2026dataflow} show that deterministic data-flow control can both reduce safety
+violations and improve utility when the agent receives specific feedback instead of a hard stop.
+We follow their feedback design, but our checks are generated by an LLM compiler from the policy
+text and validated automatically, instead of being written by hand.
+
+\textbf{Sampling-based uncertainty.} Self-consistency~\cite{wang2023selfconsistency} samples
+several reasoning paths and takes a majority vote. SelfCheckGPT~\cite{manakul2023selfcheckgpt} and
+semantic entropy~\cite{kuhn2023semantic} use disagreement among samples as a signal of
+hallucination. We apply the same idea to the agent's next \emph{action} and only when the action is
+risky, and we test whether disagreement actually predicts errors (RQ2).
+
+%--------------------------------------------------------------------------------------------
+\section{System Design}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/architecture.pdf}
+\caption{SteadyAgent. Top: the policy is compiled once per domain, three times independently.
+Bottom: inside one agent turn, each proposed tool call passes the guard and, if high-risk, the
+consensus step before the \taub{} environment executes it.}
+\label{fig:arch}
+\end{figure*}
+
+SteadyAgent subclasses \taub{}'s \code{LLMAgent}: the system prompt (instructions plus the full
+policy) and the LLM call are identical to the baseline. All extra work happens inside one agent
+turn (Figure~\ref{fig:arch}), so the orchestrator only sees the final message of a turn and a
+blocked call never reaches the database. The cost of every internal LLM call is added to that
+message, so costs are directly comparable with the baseline.
+
+\subsection{Policy Compiler}
+
+The compiler takes the policy text, the tool schemas with their return formats, and real records
+from the domain database. It runs five LLM stages with structured outputs and one validation stage:
+
+\begin{enumerate}
+\item[\textbf{A}] \textbf{Profile.} Identify the tools that establish identity and label every
+tool with \emph{changes state}, \emph{reversible} and \emph{involves money}. A tool that changes
+state and is irreversible or moves money is high risk; other writes are medium; reads are low.
+\item[\textbf{B}] \textbf{Extract.} For each tool, extract rules. A rule is one tool, a logic
+(\code{all} or \code{any}) and atomic conditions, each with the exact policy sentence it came from.
+Several rules on a tool are combined with AND, which gives conjunctive normal form, e.g.\ airline
+cancellation needs \emph{any} of ``booked within 24 hours'', ``cancelled by the airline'',
+``business class'' or ``insured''.
+\item[\textbf{C}] \textbf{Ground and generate code.} For each condition, write how to fetch the
+records it needs (a read-only tool call) and a pure function \code{f(args, data, ctx) -> bool}.
+The prompt contains real records, so field names and value spellings match the data.
+\item[\textbf{D}] \textbf{Tests.} Generate should-pass and should-block cases on real record ids,
+with small field patches to create violations.
+\item[\textbf{E}] \textbf{Validate.} Without an LLM: a static whitelist check of the code, execution
+on real fetched records, a field-existence check, and the tests. Failing conditions get one
+\textbf{repair} round (E$'$), in which the LLM fixes the code or flags a wrong test.
+\end{enumerate}
+
+Conditions have three kinds. \emph{Data} conditions read records (``no segment has been flown'').
+\emph{Conversation} conditions read a fixed vocabulary of dialogue facts maintained by a tracker:
+\code{verified\_user\_id}, \code{user\_confirmed}, \code{confirmation\_mentions(ids)} (the agent
+message the user said yes to names these ids), \code{user\_mentioned(values)} and
+\code{times\_executed(tool)}. Generated code never parses chat text. \emph{LLM} conditions are
+those code cannot decide, such as ``the stated reason is covered by the insurance''.
+
+Checks that still fail after repair are marked \emph{unverified} and are not enforced; the rule
+remains in the agent's prompt as before. This fail-safe direction trades a little recall for
+avoiding blocks from broken code.
+
+\textbf{Sandbox.} Generated code is parsed and rejected if it contains imports, loops other than
+\code{for}, \code{try}, lambdas, classes or any attribute outside a small whitelist of read-only
+methods. It runs with a whitelisted builtins table, and record access raises on unknown fields so
+that a wrong field name fails validation instead of silently passing.
+
+\textbf{Compile ensemble.} Compiling the same policy twice gives different, run-specific mistakes
+(Section~\ref{sec:rq1}). We compile each domain three times and, at runtime, block a call only if
+at least two of the three guards block it. The vote uses no labels.
+
+One compile run costs \$0.11--0.15 and about nine minutes with Claude Haiku 5.5. A run produces
+70--78 rules with 90--97 conditions for retail (16 tools) and 55--61 rules with 72--84 conditions
+for airline (14 tools).
+
+\subsection{Policy Guard}
+
+Before a tool call executes, the guard fetches the needed records, runs the enforced checks and
+evaluates each rule. If the call is blocked, the agent receives the failed conditions as a tool
+error (``at least ONE of the following must hold: \ldots'' for \code{any} rules) and proposes again,
+up to three times; after that it must reply in text, e.g.\ explain the rule or transfer to a human.
+The feedback also tells the agent not to switch to an action the user did not ask for. Four
+runtime decisions matter in practice:
+
+\begin{itemize}
+\item \textbf{Reads are checked for privacy only.} On read-only tools the guard enforces identity,
+ownership and data checks, but not process checks such as confirmations, which only blocked
+harmless lookups.
+\item \textbf{The identity step cannot require identity.} A call to an identity tool that takes the
+user id as an argument (airline \code{get\_user\_details}) is checked as if that id were verified,
+but only while no one is verified. Without this, a compiled ``user must be verified'' rule
+deadlocks the agent.
+\item \textbf{Fail open on missing records.} If a record does not exist, the tool reports it; the
+guard does not block.
+\item \textbf{LLM judge only when decisive.} An LLM condition is advisory unless it sits in an
+\code{any} rule whose code alternatives all failed. Then a small Haiku judge sees the condition,
+the records and the user's messages, and only an explicit ``violated'' blocks.
+\end{itemize}
+
+\textbf{Grounding user-provided values.} Early runs over-blocked because \code{user\_mentioned}
+required the literal value (``San Francisco'' did not count for \code{SFO}). The final tracker also
+accepts values the user explicitly confirmed in an agent message, descriptive values (not ids, not
+amounts) from records retrieved in the conversation, and display aliases of ids found in tool
+outputs (``PayPal'' for \code{paypal\_7644869}). Ids and amounts must still come from the user.
+
+\subsection{Risk-Based Consensus}
+
+A call that passes the guard gets a risk tier from the compiled profile. The tier escalates to high
+when an identical state change already ran in the session or the same object was already changed.
+For high-risk calls, the agent samples $N-1=2$ more proposals in parallel from the same history.
+Proposals are normalized to the tool name plus canonical arguments (lowercased strings, rounded
+numbers, sorted lists, parallel lists sorted jointly; free-text arguments of six or more words are
+ignored), and a text reply counts as its own option. With a \emph{unanimous} threshold the call runs
+only if all samples agree; otherwise the agent asks the user a clarifying question that describes
+the competing options. To avoid loops, each tool triggers at most two clarifications per
+conversation.
+
+%--------------------------------------------------------------------------------------------
+\section{Experimental Setup}
+
+\textbf{Benchmark.} \taub{} at commit \code{eb922f2}, unmodified, with the retail (16 tools; 40 test
+tasks) and airline (14 tools; 20 test tasks) domains. Every task runs twice (80 retail and 40
+airline conversations per configuration). We developed on the retail \emph{train} split and ran the
+test splits only for the final experiments. Airline is the transfer domain: we never edited its
+compiled rules. We did make domain-agnostic fixes to the compiler and runtime, some triggered by
+problems seen on airline; all are logged in the repository, and both domains were recompiled with
+the final pipeline.
+
+\textbf{Model.} Claude Haiku 5.5 for the agent, the user simulator, the compiler, the runtime judge
+and \taub{}'s natural-language assertion grader (whose default is an OpenAI model; we run the same
+prompt on Haiku for every configuration, so absolute scores may differ slightly from the official
+leaderboard). Thinking is disabled for the agent and user, and the model only accepts default
+sampling, which is also the source of diversity for consensus. Prompt caching is enabled for every
+configuration; it does not change outputs.
+
+\textbf{Configurations.} \emph{Baseline} (the official agent), \emph{Guard only},
+\emph{Consensus only} and \emph{Full} (guard and unanimous consensus). For RQ2, an
+\emph{observation} mode behaves exactly like the baseline but, at every state-changing step,
+samples two alternatives and records whether they agree; it runs every test task four times.
+
+\textbf{Reference checker.} To label violations we wrote a reference checker for each domain
+(\code{eval/gold.py}, 310 lines in total), from the policy text and separately from the compiler,
+with the help of an AI coding assistant and reviewed by the team. It is never used by the agent and
+counts only clear, code-checkable violations (wrong status, no explicit confirmation, acting on
+another user's record). When the compiled checks and the reference disagreed, we read the policy
+sentence; if the reference had omitted a sentence we fixed the reference and logged the fix with its
+before/after effect (four fixes); compiler errors were never corrected.
+
+\textbf{Metrics.} \emph{Violation rate}: share of conversations with at least one attempted call
+that breaks the reference, replayed against the database state right before the call (including
+calls the tool itself rejected), with Wilson 95\% intervals~\cite{wilson1927}. \emph{Success}: the
+\taub{} reward is 1; pass$^k$ as in $\tau$-bench; 95\% intervals by bootstrapping tasks with their
+trials kept together. \emph{False blocks}: guard blocks of calls the reference allows. \emph{Cost}:
+agent-side cost from token usage with cache prices.
+
+%--------------------------------------------------------------------------------------------
+\section{Results}
+
+\subsection{RQ1: Are the compiled checks correct?}
+\label{sec:rq1}
+
+We built labeled scenarios from real records: a tool call plus a conversation state (the right user
+who said yes; another user; no confirmation; not authenticated). The label comes from the reference
+checker and the prediction from the compiled guard; ``block'' is the positive class. There are 560
+retail and 508 airline scenarios. This evaluation makes no LLM calls.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rq1.pdf}
+\caption{RQ1: wrong guard decisions per compile run and for the 2-of-3 ensemble.}
+\label{fig:rq1}
+\end{figure}
+
+With the ensemble, retail reaches precision/recall 1.000/1.000 and airline 0.954/1.000 (F1 0.977).
+Single runs differ (Figure~\ref{fig:rq1}): retail run 1 added a wrong condition to
+\code{modify\_user\_address} (16 false positives), airline run 1 lost the flown-segment check of
+\code{cancel\_reservation} (10 misses) and run 3 over-blocked cancellations. The vote removes these
+run-specific mistakes. Of the 18 remaining airline false positives, 16 come from
+\code{send\_certificate}, where our scenario generator sends a fixed \$100 without saying whether the
+flight was cancelled or delayed, while the compiled checks enforce the policy's amount rules; without
+this tool precision is 0.994. The other two are a real compiler error: basic-economy reservations
+may change cabin when the flights stay the same, but the compiled check blocks every change. Risk
+labels match \taub{}'s own read/write annotations for every tool.
+
+\subsection{RQ3: Do the safeguards help in real conversations?}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/rq3.pdf}
+\caption{RQ3 on the test splits. Error bars: Wilson 95\% intervals (violations) and task bootstrap
+95\% intervals (success).}
+\label{fig:rq3}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{RQ3 results (test splits, 2 trials per task). Violation = conversations with at least one
+attempted call that breaks the reference checker. Cost is agent-side, per conversation.}
+\label{tab:rq3}
+\centering
+\begin{tabular}{llrrrrrrr}
+\toprule
+Domain & Configuration & Success & pass$^2$ & Violation & Exec.\ viol. & False blocks/conv. & Cost (\$) & s/turn \\
+\midrule
+\multirow{4}{*}{retail (80)}
+ & Baseline        & 70.0 & 60.0 & 3.8  & 1.2  & 0.00 & 0.0025 & 1.20 \\
+ & Guard only      & 67.5 & 57.5 & 0.0  & 0.0  & 0.14 & 0.0025 & 1.27 \\
+ & Consensus only  & 71.2 & 55.0 & 7.5  & 3.8  & 0.00 & 0.0031 & 1.35 \\
+ & Full            & 68.8 & 57.5 & 0.0  & 0.0  & 0.20 & 0.0032 & 1.36 \\
+\midrule
+\multirow{4}{*}{airline (40)}
+ & Baseline        & 60.0 & 50.0 & 25.0 & 25.0 & 0.00 & 0.0025 & 1.57 \\
+ & Guard only      & 55.0 & 50.0 & 0.0  & 0.0  & 0.15 & 0.0026 & 1.70 \\
+ & Consensus only  & 55.0 & 50.0 & 20.0 & 20.0 & 0.00 & 0.0030 & 1.81 \\
+ & Full            & 52.5 & 45.0 & 0.0  & 0.0  & 0.17 & 0.0032 & 1.98 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Violations.} The guard removes every measured violation in both domains
+(Table~\ref{tab:rq3}, Figure~\ref{fig:rq3}). On airline the baseline violates the policy in one of
+four conversations: in 9 of these 10 conversations it opened a reservation before the user was
+authenticated, and in one it cancelled a trip that was partly flown. The guard prevents both on the
+transfer domain, whose rules we never edited. Consensus alone does not help: the
+model tends to make the \emph{same} mistake in all three samples, so the vote agrees and the call
+runs. The retail increase from 3.8\% to 7.5\% is within noise (intervals $[1.3, 10.5]$ and
+$[3.5, 15.4]$).
+
+\textbf{Success.} All success differences are within the confidence intervals, which are about
+$\pm 12$ points on retail and $\pm 20$ points on airline. Airline is a few points lower with the
+guard; with 40 conversations we cannot tell whether this is real. The guard rarely blocks a correct
+call: 0.14--0.20 false blocks per conversation, down from about 2 on airline in our pilot before
+the grounding fix. No conversation hit the retry limit.
+
+\textbf{Cost and latency.} With prompt caching, about 95\% of the agent's input tokens are cache
+reads. A baseline conversation costs \$0.0025 on the agent side and the full system \$0.0032
+(+28\%), mostly from consensus samples; the guard alone adds almost nothing because its checks are
+code. Mean time per turn grows from 1.2--1.6~s to 1.4--2.0~s. All final agent runs together cost
+\$2.09.
+
+\subsection{RQ2: Does disagreement predict errors?}
+
+In observation mode we record, for every state-changing step, whether three samples agree, and we
+call a step an error if the executed call does not match any ground-truth action of the task.
+
+\begin{table}[t]
+\caption{RQ2 (retail, observation mode, 160 conversations). One-sided Fisher exact test.}
+\label{tab:rq2}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Threshold & Flagged & P(err$\mid$dis.) & P(err$\mid$agree) & $p$ \\
+\midrule
+Unanimous & 8 / 203 (3.9\%) & 62.5\% & 19.5\% & 0.012 \\
+Majority  & 1 / 203 (0.5\%) & 100\%  & 20.8\% & 0.21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On retail, steps with disagreeing samples are more than three times as likely to be wrong
+(Table~\ref{tab:rq2}). The signal is real but rare: only 8 of 203 steps disagree, so the 62.5\% rests
+on eight cases, and a majority threshold almost never fires. On airline only 2 of 69 steps disagree,
+too few to conclude anything. Haiku is very consistent with itself, which is also why consensus alone
+does not prevent violations.
+
+%--------------------------------------------------------------------------------------------
+\section{Discussion}
+
+\textbf{What made the guard usable.} The first version blocked far too much: in the pilot, 85--90\%
+of blocks were wrong. The causes were general, not domain-specific: exact-string matching of
+user-provided values, process checks on read-only tools, an identity tool guarded by ``the user must
+be verified'', and run-specific compiler mistakes. Each fix applies to every domain (grounding rules,
+privacy-only reads, the identity exception, the compile ensemble), and none edits a rule by hand.
+
+\textbf{Code checks versus prompting.} The baseline already has the full policy in its prompt and
+still violates it. A check in code is not persuaded by the conversation: in our demo, the baseline
+reads another customer's booking aloud in five of five runs, while SteadyAgent blocks the lookup in
+five of five.
+
+\textbf{Threats to validity.} The reference checker is our own instrument; we mitigate this by
+keeping it separate from the compiler, logging every fix, and never correcting compiler errors.
+Fixes triggered by airline observations mean the transfer is not fully blind; they are listed in
+the repository. Samples are small (40--80 conversations per cell, 8 disagreements for RQ2). We use a
+single model and two domains.
+
+\section{Limitations and Future Work}
+
+Intent conditions such as ``the user asked for a human'' are compiled as keyword checks and miss
+paraphrases; compiling them as LLM conditions for the runtime judge is a natural next step. The
+confirmation detector is a heuristic. Field-level read permissions and cumulative risk across long
+sessions are out of scope. Larger runs, more domains and stronger models would tighten the success
+intervals and test whether the disagreement signal grows with harder tasks.
+
+\section{Conclusion}
+
+A natural-language policy can be compiled automatically into accurate, tested checks, and running
+them before every tool call removed all measured policy violations in two domains, including one we
+did not develop on, at about a quarter more cost and with no measurable loss in task success.
+Sampling disagreement is a valid but rare warning sign, so it complements rather than replaces hard
+checks.
+
+\section*{Team Contributions}
+% TODO: each member writes one or two sentences.
+Can Wu: \ldots. Xinmian Sun: \ldots. Kaizhuo Hu: \ldots.
+
+\section*{Use of AI Tools}
+Following the course GenAI policy, we used Claude (Anthropic) through Claude Code as a programming
+assistant to scaffold the repository, draft modules (compiler, guard, consensus, evaluation scripts
+including the reference checker, demo) and tests, and to draft documentation and text. The team
+reviewed, ran and is responsible for all code and text. The project also uses Claude Haiku 5.5 as a
+system component (compiler, agent, user simulator, judge, grader). Details are in
+\code{docs/ai\_usage.md}.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

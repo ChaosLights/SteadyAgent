@@ -156,7 +156,8 @@ stronger compiler model.
 ## Scope and limitations
 
 Out of scope: field-level read permissions and long-horizon cumulative risk. Conditions the compiler
-marks "llm" (not code-checkable) are left to the agent. Checks that fail automatic validation are
+marks "llm" (not code-checkable) are advisory, except when one is decisive in an `any` rule; then a
+small Haiku judge decides it. Checks that fail automatic validation are
 kept as "unverified" and are **not** enforced. The confirmation detector is a keyword heuristic.
 See `docs/architecture.md` for design details.
 
