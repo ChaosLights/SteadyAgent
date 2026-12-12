@@ -1,6 +1,6 @@
 # Live demo script (12/7)
 
-The demo is slide 5 of 8 and gets 4 minutes (3:30–7:30). Can narrates, drives the screen and plays the customer. Full narration with a line for every outcome: `docs/team_pack/讲稿/1_Can_Wu.md`.
+The demo is slide 5 of 8 and gets 4 minutes (3:30–7:30). Can narrates, drives the screen and plays the customer.
 
 ## Why this order (measured 12/05 with `experiments/demo_check.py`, 5 runs per scenario)
 

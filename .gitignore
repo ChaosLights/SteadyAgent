@@ -19,3 +19,6 @@ docs/course_materials/
 # local scratch
 .pytest_cache/
 notebooks/.ipynb_checkpoints/
+# teammate pack and speaker scripts (local only)
+docs/team_pack/
+tools/build_team_pack.py
