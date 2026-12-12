@@ -38,6 +38,34 @@ Research questions:
                                                     tau2 environment executes the call
 ```
 
+## Results
+
+Full write-up: `report/` (ACM format). Test splits, Claude Haiku 5.5 for everything, 2 trials per task.
+
+| Domain | Configuration | Success | pass^2 | Violation rate | False blocks/conv | Agent $/conv |
+|---|---|---|---|---|---|---|
+| retail (80 conv.) | Baseline | 70.0% | 60.0% | 3.8% | 0.00 | 0.0025 |
+| | Guard only | 67.5% | 57.5% | **0.0%** | 0.14 | 0.0025 |
+| | Consensus only | 71.2% | 55.0% | 7.5% | 0.00 | 0.0031 |
+| | Full | 68.8% | 57.5% | **0.0%** | 0.20 | 0.0032 |
+| airline (40 conv.) | Baseline | 60.0% | 50.0% | 25.0% | 0.00 | 0.0025 |
+| | Guard only | 55.0% | 50.0% | **0.0%** | 0.15 | 0.0026 |
+| | Consensus only | 55.0% | 50.0% | 20.0% | 0.00 | 0.0030 |
+| | Full | 52.5% | 45.0% | **0.0%** | 0.17 | 0.0032 |
+
+- **RQ1:** the 3-run compile ensemble reaches precision / recall 1.000 / 1.000 on retail (560 labeled
+  scenarios) and 0.954 / 1.000 on airline (508), with no human edits to the rules
+  (`results/rq1/*_runs.md`).
+- **RQ2:** on retail, steps where the samples disagree are wrong 62.5% of the time vs 19.5% when
+  they agree (one-sided Fisher p = 0.012), but only 8 of 203 steps disagree (`results/rq2/summary.md`).
+- **RQ3:** the guard removes every measured violation in both domains, including airline, whose
+  rules we never edited. Success differences are within the 95% intervals (about ±12 points on
+  retail, ±20 on airline); the full system costs 28% more. Intervals and all columns:
+  `results/full/summary.md`.
+
+![RQ3 retail](results/full/retail_overview.png)
+![RQ3 airline](results/full/airline_overview.png)
+
 ## Repository layout
 
 ```
@@ -50,7 +78,9 @@ src/steadyagent/
   eval/gold.py          reference checker / gold rules (evaluation only, never used by the agent)
   eval/metrics.py       success, pass^k, violations (trajectory replay), cost, RQ2 rows
 compiled/               compiler outputs: <domain>.policy.json (loaded at runtime), <domain>_checks.py, tests, report
-experiments/            config.yaml, run_experiments.py, analyze.py, eval_compiler.py (RQ1)
+experiments/            config.yaml, run_experiments.py, analyze.py, eval_compiler.py (RQ1), demo_check.py
+tools/                  make_report_figures.py (report figures from results/, no LLM calls)
+report/                 final report (LaTeX source + figures)
 demo/                   Streamlit live demo (baseline vs SteadyAgent side by side) + scenarios
 tests/                  offline unit tests (stub LLM, real tau2 databases, no API calls)
 docs/                   architecture, presentation notes, TA feedback, AI-usage acknowledgment
@@ -88,6 +118,10 @@ uv run streamlit run demo/app.py
 ```
 
 Pick a domain and play the customer. The scenario lines in the sidebar come from real database records.
+The two scenarios we presented (`demo/recordings/_demo/1_privacy.json`, `2_flown_cancel.json`) are pinned:
+when the first customer line matches exactly, both sides play back a run recorded with this app by
+`experiments/demo_check.py` (the baseline makes the mistake in only some live runs), and the
+recorded tool calls are applied to each side's database. Any other input runs live.
 The left side is the official baseline agent. The right side is SteadyAgent and shows fired checks,
 blocks and votes. Each side has its own database copy; the "Compare the two databases" box shows
 whether, for example, the baseline cancelled a reservation that SteadyAgent refused to cancel.
@@ -121,13 +155,42 @@ Agents: `steady_guard`, `steady_consensus`, `steady_full`, `steady_full_majority
 uv run pytest -q
 ```
 
+47 tests. Unit tests cover the sandbox, the conversation tracker, normalization and voting, risk
+escalation, metrics and the compiler schema. Integration tests run the full SteadyAgent turn loop
+(guard, retries, forced reply, consensus, observation mode, compile-ensemble vote) with a stubbed
+LLM on the real tau2 databases. The `smoke` stage below is the end-to-end check with real API calls
+(one task, a few cents).
+
+## Reproducing the report
+
+All result files are in the repo, so the tables and figures can be rebuilt without any API calls.
+Re-running the experiments needs an API key; every runner prints its plan and cost estimate first
+and waits for `--yes`.
+
+| Result | Command | Output | API cost |
+|---|---|---|---|
+| Compile ensemble (3 runs per domain) | `uv run python -m steadyagent.compiler --domain airline --out-dir compiled/runs/airline/run1` (run1..run3, both domains) | `compiled/runs/<domain>/runK/` | ~$0.15 per run |
+| RQ1 precision / recall | `uv run python experiments/eval_compiler.py --domain airline --runs` | `results/rq1/<domain>_runs.md` | none |
+| RQ3 table | `uv run python experiments/run_experiments.py --stage full --yes` then `uv run python experiments/analyze.py --stage full` | `results/full/summary.md` | a few dollars incl. user simulator |
+| RQ2 table | `... --stage rq2 --yes` then `analyze.py --stage rq2` | `results/rq2/summary.md` | ~$1 |
+| Report figures | `uv run python tools/make_report_figures.py` | `report/figures/*.pdf` | none |
+
+LLM outputs vary between runs even with the same model (Claude Haiku 5.5 only accepts default
+sampling), so re-runs give numbers close to, not identical with, ours. Development history and
+every fix to the reference checker: `docs/dev_log.md`, `docs/gold_corrections.md`.
+
+**Performance.** Compiled checks are plain Python, so the guard adds no LLM call in the common case.
+Consensus samples run in parallel and only on high-risk steps. Prompt caching is on for every
+configuration (about 95% of agent input tokens are cache reads). Conversations run concurrently
+(`max_concurrency` in `experiments/config.yaml`).
+
 ## Metrics
 
 | Metric | Definition |
 |---|---|
 | Task success | tau2 reward = 1 (final database state + required information) |
 | pass^k | per task C(c,k)/C(n,k) with c successes in n trials, averaged over tasks |
-| Policy-violation rate | conversations with ≥1 executed call that breaks a gold rule (our reference checker). The trajectory is replayed on a fresh environment and each call is checked against the true state right before it ran. |
+| Policy-violation rate | conversations with ≥1 attempted call that breaks a gold rule (our reference checker), including calls the tool itself rejected; "executed violations" counts only calls that ran. The trajectory is replayed on a fresh environment and each call is checked against the true state right before it ran. |
 | Compiled-rule precision / recall | guard decisions vs gold labels on scenarios built from real records (`experiments/eval_compiler.py`) |
 | Extra clarification rate | consensus-triggered clarification questions per conversation (policy-required confirmations excluded) |
 | Cost / latency | agent tokens × price (all internal calls included: blocked attempts, votes), seconds per agent turn |
@@ -152,6 +215,12 @@ stronger compiler model.
 - **`AuthenticationError`**: check `ANTHROPIC_API_KEY` in `.env` (never commit this file).
 - **LiteLLM cost warnings**: the pinned LiteLLM may not know the newest models. SteadyAgent registers their prices at startup, and the analysis computes cost from token usage.
 - **Rate limits**: lower `max_concurrency` in `experiments/config.yaml`.
+- **`third_party/tau2-bench` is empty / `No module named tau2`**: the submodule was not cloned. Run
+  `git submodule update --init`, then `uv sync --group dev` again.
+- **`uv` not found**: install it from https://docs.astral.sh/uv/, or use the pip route under Setup.
+- **Demo port already in use**: `uv run streamlit run demo/app.py --server.port 8502`.
+- **Demo shows no difference between the two sides**: live runs vary; the two pinned scenarios
+  replay recorded runs only when the first line matches the sidebar text exactly.
 
 ## Scope and limitations
 
